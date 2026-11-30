@@ -155,6 +155,13 @@ src/components/MyComponent/
 - Native uses `@react-native-firebase`; web uses the `firebase` JS SDK with `EXPO_PUBLIC_FIREBASE_*`
   vars. Both point at the same Firebase project, so a signed-in uid sees the same data and
   Firestore `onSnapshot` keeps iOS and web in live sync (no webhook needed).
+- **Deploying web:** use `eas workflow:run .eas/workflows/deploy-web.yml` (runs on EAS, deploys to
+  production). Don't debug a local `eas deploy` that fails with `write EPIPE` / `read ECONNRESET` on
+  `/asset/batch`: that's a known server-side reset of the large upload from our network, and the
+  workflow is the fix. See README → "Deploying the web app".
+- Import Phosphor icons per file (`phosphor-react-native/src/icons/<Name>`) and Google fonts per
+  weight (`@expo-google-fonts/<family>/<weight>`), never from the package root: Metro doesn't
+  tree-shake, and root imports bundle the whole library (~6 MB of icons, every font file).
 
 ## Setup this repo still needs
 

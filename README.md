@@ -57,6 +57,23 @@ npm run web      # start the web build
 | `npm run lint`      | Lint with Expo ESLint config   |
 | `npm run format`    | Format `src/` with Prettier    |
 
+## Deploying the web app
+
+Deploy through the EAS Workflow, not with a local `eas deploy`:
+
+```bash
+eas workflow:run .eas/workflows/deploy-web.yml
+```
+
+This runs [`.eas/workflows/deploy-web.yml`](.eas/workflows/deploy-web.yml) on Expo's servers and
+deploys straight to **production** (futevo.expo.app). It uploads your working tree, including
+uncommitted and untracked files, so commit or stash anything that isn't ready to go live.
+
+Why not `eas deploy` locally: from our network, Expo resets the large `PATCH /asset/batch`
+upload about 15 s after it's sent, and the CLI fails with `write EPIPE` or `read ECONNRESET`.
+It isn't the bundle, Node version, CLI version or our upload speed (all ruled out on
+2026-11-25/30), and the CLI can't be tuned around it. Running the deploy on EAS avoids it.
+
 ## Project layout
 
 ```
