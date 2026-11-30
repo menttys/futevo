@@ -8,7 +8,7 @@ import { FutevoMark } from "@/components/FutevoMark"
 import { SideMenu } from "@/components/SideMenu"
 import { useSideTabBar } from "@/hooks/useSideTabBar"
 import { useLanguage } from "@/i18n"
-import { MatchesRoutes, TabRoutes } from "@/navigation/routes"
+import { MatchesRoutes, PlayersRoutes, TabRoutes } from "@/navigation/routes"
 
 import type { FloatingTabBarProps } from "./FloatingTabBar.d"
 import { styles } from "./FloatingTabBar.styles"
@@ -21,6 +21,8 @@ const FULL_SCREEN_ROUTES = new Set<string>([
   MatchesRoutes.POINT_ENTRY,
   MatchesRoutes.PLAYER_PICKER,
   MatchesRoutes.GAMIFIED_MATCH,
+  // Bottom sheets: the bar would sit on top of their footer buttons.
+  PlayersRoutes.ADD_PLAYER,
 ])
 
 // Yellow pill: Home · Matches · [centre ball = New match] · Players · Settings.
@@ -36,10 +38,8 @@ export function FloatingTabBar({ state, descriptors, navigation, insets }: Float
   const activeNested = activeRoute.state?.routes[activeRoute.state.index ?? 0]?.name
   // The web sidebar doesn't cover content, so it only steps aside for court mode.
   if (
-    activeRoute.name === TabRoutes.MATCH_FLOW &&
     activeNested &&
-    (activeNested === MatchesRoutes.GAMIFIED_MATCH ||
-      (!sideBar && FULL_SCREEN_ROUTES.has(activeNested)))
+    (activeNested === MatchesRoutes.GAMIFIED_MATCH || (!sideBar && FULL_SCREEN_ROUTES.has(activeNested)))
   ) {
     return null
   }
