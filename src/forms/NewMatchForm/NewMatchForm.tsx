@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from "react-native"
 
 import { useUnistyles } from "react-native-unistyles"
 
+import type { MatchMode } from "@/@types/futevo"
 import { AppButton } from "@/components/AppButton"
 import { FutevoMark } from "@/components/FutevoMark"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
@@ -24,6 +25,7 @@ type Side = "A" | "B"
 const NEW_TOURNAMENT = "new"
 const TARGET_SCORES = [12, 15, 18, 21]
 const WIN_BY = [1, 2]
+const MODES: MatchMode[] = ["standard", "coach"]
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -46,6 +48,8 @@ export function NewMatchForm({
     () => useSettingsStore.getState().defaultTargetScore
   )
   const [winBy, setWinBy] = useState(() => useSettingsStore.getState().defaultWinBy)
+  const [mode, setMode] = useState<MatchMode>("standard")
+  const coach = mode === "coach"
   const [showTournament, setShowTournament] = useState(false)
   // undefined = friendly match, NEW_TOURNAMENT = create inline, otherwise a tournament id
   const [tournamentChoice, setTournamentChoice] = useState<string | undefined>()
@@ -79,6 +83,7 @@ export function NewMatchForm({
       teamB,
       targetScore,
       winBy,
+      mode,
       tournamentId: tournament?.id,
       newTournament: isNew
         ? {
@@ -109,6 +114,14 @@ export function NewMatchForm({
     const value = home ? clubA : clubB
     const onChange = home ? setClubA : setClubB
     const ids = slotIds(side)
+    // Coach mode: Home is always the coach's own team.
+    const sideName = coach
+      ? home
+        ? t("newMatch.myTeam")
+        : t("newMatch.opponent")
+      : home
+        ? t("newMatch.home")
+        : t("newMatch.away")
 
     return (
       <View style={[styles.teamCard(home), wide && styles.teamFlex]}>
@@ -118,7 +131,7 @@ export function NewMatchForm({
           color={home ? theme.colors.primary : theme.colors.dark}
           style={styles.watermark(home)}
         />
-        <Text style={styles.teamLabel(home)}>{home ? t("newMatch.home") : t("newMatch.away")}</Text>
+        <Text style={styles.teamLabel(home)}>{sideName}</Text>
         {entry ? (
           <View style={styles.nameField(home)}>
             <Text style={styles.lockedName(home)} numberOfLines={1}>
@@ -134,7 +147,7 @@ export function NewMatchForm({
               inTournament ? t("newMatch.clubPlaceholder") : t("newMatch.teamNamePlaceholder")
             }
             placeholderTextColor={home ? theme.colors.onDarkMuted : theme.colors.textMuted}
-            accessibilityLabel={home ? t("newMatch.home") : t("newMatch.away")}
+            accessibilityLabel={sideName}
             returnKeyType="done"
           />
         )}
@@ -163,7 +176,7 @@ export function NewMatchForm({
               <Pressable
                 key={index}
                 accessibilityRole="button"
-                accessibilityLabel={`${home ? t("newMatch.home") : t("newMatch.away")} · ${slotLabel(index)}`}
+                accessibilityLabel={`${sideName} · ${slotLabel(index)}`}
                 onPress={() => onPickSlot(side, index)}
                 style={({ pressed }) => styles.slot(home, pressed)}
               >
@@ -202,6 +215,19 @@ export function NewMatchForm({
         {players.length === 0 ? (
           <Text style={styles.hint}>{t("newMatch.addPlayersFirst")}</Text>
         ) : null}
+
+        <View style={styles.mode}>
+          <Text style={styles.fieldLabel}>{t("newMatch.mode")}</Text>
+          <SegmentedControl
+            options={MODES.map((m) => ({
+              value: m,
+              label: m === "coach" ? t("newMatch.modeCoach") : t("newMatch.modeStandard"),
+            }))}
+            value={mode}
+            onChange={setMode}
+          />
+          {coach ? <Text style={styles.hint}>{t("newMatch.coachHint")}</Text> : null}
+        </View>
 
         <View style={wide ? styles.teamsWide : styles.teams}>
           {renderTeam("A")}

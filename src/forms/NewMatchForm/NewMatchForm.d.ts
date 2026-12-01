@@ -1,10 +1,12 @@
-import type { Player, TeamSide, Tournament } from "@/@types/futevo"
+import type { MatchMode, Player, TeamSide, Tournament } from "@/@types/futevo"
 
 export type NewMatchFormSubmit = {
   teamA: [string, string]
   teamB: [string, string]
   targetScore: number
   winBy: number
+  // "coach": side A is the user's own team; points are marked scored / lost.
+  mode: MatchMode
   tournamentId?: string
   // Set instead of tournamentId when the user creates a tournament inline.
   newTournament?: { name: string; location?: string; date?: string }

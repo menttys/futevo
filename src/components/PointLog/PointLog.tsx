@@ -2,6 +2,7 @@ import React from "react"
 import { Text, View } from "react-native"
 
 import { useLanguage } from "@/i18n"
+import { isBarePoint } from "@/utils/matchLabels"
 
 import type { PointLogProps } from "./PointLog.d"
 import { styles } from "./PointLog.styles"
@@ -16,9 +17,11 @@ export function PointLog({ points, teamA, teamB }: PointLogProps) {
         const scorer = point.ballOut
           ? undefined
           : teamPlayers.find((p) => p.id === point.scoringPlayerId)
+        // A coach-mode "Point lost" carries no zone or attack, only the fact it was lost.
+        const bare = isBarePoint(point)
         const attackLabel = point.attackType
           ? t(`attackTypes.${point.attackType}`)
-          : point.ballOut
+          : point.ballOut || bare
             ? undefined
             : t("match.defaultAttack")
         return (
@@ -28,7 +31,11 @@ export function PointLog({ points, teamA, teamB }: PointLogProps) {
               {t("match.pointLogEntry", {
                 number: points.length - index,
                 side: point.team,
-                where: point.ballOut ? t("match.ballOut") : t("match.zone", { zone: point.zone }),
+                where: point.ballOut
+                  ? t("match.ballOut")
+                  : bare
+                    ? t("match.pointLost")
+                    : t("match.zone", { zone: point.zone }),
               })}
               {attackLabel ? ` · ${attackLabel}` : ""}
               {scorer ? ` · ${scorer.name}` : ""}

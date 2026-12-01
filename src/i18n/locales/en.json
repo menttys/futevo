@@ -194,7 +194,13 @@
     "winBy": "Win by",
     "clubPlaceholder": "Club",
     "teamNamePlaceholder": "Team name (optional)",
-    "newTournamentLabel": "New tournament"
+    "newTournamentLabel": "New tournament",
+    "mode": "Scoring mode",
+    "modeStandard": "Scorekeeper",
+    "modeCoach": "Coach",
+    "myTeam": "My team",
+    "opponent": "Opponent",
+    "coachHint": "Your team plays as Home. Mark each rally as scored (with details) or lost (one tap)."
   },
   "tournament": {
     "shareStandings": "Share standings",
@@ -277,7 +283,11 @@
     "streak": "Streak",
     "biggestLead": "Biggest lead",
     "topAttack": "Top attack",
-    "streakNote": "{{team}} on a run"
+    "streakNote": "{{team}} on a run",
+    "pointScored": "Point scored",
+    "pointLost": "Point lost",
+    "lostHint": "One tap · no details",
+    "pointLostToast": "Point lost · {{score}}"
   },
   "point": {
     "title": "Point for Team {{team}}",

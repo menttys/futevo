@@ -21,8 +21,15 @@ import { useMatchStore } from "@/store/matchState"
 import { usePlayerStore } from "@/store/playerState"
 import { useSettingsStore } from "@/store/settingsState"
 import { useTournamentStore } from "@/store/tournamentState"
+import { showToast } from "@/store/toastState"
 import { confirmAction } from "@/utils/confirmAction"
-import { firstName, pointSummary, sideLabel } from "@/utils/matchLabels"
+import {
+  firstName,
+  isBarePoint,
+  isCoachMatch,
+  pointSummary,
+  sideLabel,
+} from "@/utils/matchLabels"
 
 import { styles } from "./LiveMatchScreen.styles"
 
@@ -45,7 +52,7 @@ export function LiveMatchScreen() {
   const tournament = useTournamentStore((s) =>
     s.tournaments?.find((tr) => tr.id === match?.tournamentId)
   )
-  const { undoLastPoint, finishMatch } = useMatches()
+  const { losePoint, undoLastPoint, finishMatch } = useMatches()
 
   useEffect(() => {
     if (match?.status === "completed") {
@@ -92,8 +99,38 @@ export function LiveMatchScreen() {
     })
   }
 
-  const scorePoint = (team: TeamSide) =>
+  // Coach mode: Home (A) is the coach's team. "Point scored" opens the detail sheet;
+  // "Point lost" is one tap with no details.
+  const coach = isCoachMatch(match)
+  const scorePoint = (team: TeamSide) => {
+    if (coach && team === "B") {
+      losePoint(match.id)
+      const updated = useMatchStore.getState().matches?.find((m) => m.id === match.id)
+      if (updated && updated.status !== "completed") {
+        showToast(
+          t("match.pointLostToast", { score: `${updated.scoreA}–${updated.scoreB}` })
+        )
+      }
+      return
+    }
     navigation.navigate("PointEntry", { matchId: match.id, team })
+  }
+  const buttonLabel = (side: TeamSide) =>
+    coach
+      ? side === "A"
+        ? t("match.pointScored")
+        : t("match.pointLost")
+      : t("match.pointFor", { team: side === "A" ? homeName : awayName })
+  const buttonHint = (side: TeamSide) =>
+    coach && side === "B" ? t("match.lostHint") : t("match.tapToScore")
+  const pointOwner = (point: (typeof match.points)[number], scorer: string | undefined) =>
+    scorer
+      ? firstName(scorer)
+      : isBarePoint(point)
+        ? t("match.pointLost")
+        : point.team === "A"
+          ? homeName
+          : awayName
   const canUndo = match.points.length > 0
   // A completed match takes no more points, so the tap-to-score buttons are hidden.
   const isFull = match.status === "completed"
@@ -121,7 +158,7 @@ export function LiveMatchScreen() {
               icon={<Flag size={18} color={theme.colors.text} />}
               style={styles.headerButton}
             />
-          ) : (
+          ) : coach ? null : (
             <Pressable
               accessibilityRole="button"
               onPress={() => navigation.navigate("GamifiedMatch", { matchId: match.id })}
@@ -167,13 +204,13 @@ export function LiveMatchScreen() {
                     <Text style={side === "A" ? styles.pointHintOnDark : styles.pointHint}>
                       {shortcuts
                         ? t("match.clickOrPress", { key: side === "A" ? "A" : "L" })
-                        : t("match.tapToScore")}
+                        : buttonHint(side)}
                     </Text>
                     <Text
                       style={side === "A" ? styles.pointLabelOnDark : styles.pointLabel}
                       numberOfLines={1}
                     >
-                      {t("match.pointFor", { team: side === "A" ? homeName : awayName })}
+                      {buttonLabel(side)}
                     </Text>
                   </Pressable>
                 ))}
@@ -224,7 +261,7 @@ export function LiveMatchScreen() {
                           style={styles.lastScore}
                         >{`${point.scoreAAfter}–${point.scoreBAfter}`}</Text>
                         <Text style={styles.lastPlayer} numberOfLines={1}>
-                          {scorer ? firstName(scorer) : point.team === "A" ? homeName : awayName}
+                          {pointOwner(point, scorer)}
                         </Text>
                         <Text style={styles.lastDetail} numberOfLines={1}>
                           {detail}
@@ -256,13 +293,13 @@ export function LiveMatchScreen() {
                   style={({ pressed }) => styles.pointButton(side === "B", pressed)}
                 >
                   <Text style={side === "A" ? styles.pointHintOnDark : styles.pointHint}>
-                    {t("match.tapToScore")}
+                    {buttonHint(side)}
                   </Text>
                   <Text
                     style={side === "A" ? styles.pointLabelOnDark : styles.pointLabel}
                     numberOfLines={1}
                   >
-                    {t("match.pointFor", { team: side === "A" ? homeName : awayName })}
+                    {buttonLabel(side)}
                   </Text>
                 </Pressable>
               ))}
@@ -305,7 +342,14 @@ export function LiveMatchScreen() {
                   return (
                     <View key={point.id} style={styles.chip}>
                       <Text style={styles.chipLabel}>
-                        {pointSummary(point, [scorer ? firstName(scorer) : undefined, how])}
+                        {pointSummary(point, [
+                          scorer
+                            ? firstName(scorer)
+                            : isBarePoint(point)
+                              ? t("match.pointLost")
+                              : undefined,
+                          how,
+                        ])}
                       </Text>
                     </View>
                   )

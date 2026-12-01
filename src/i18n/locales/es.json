@@ -194,7 +194,13 @@
     "winBy": "Gana por",
     "clubPlaceholder": "Club",
     "teamNamePlaceholder": "Nombre del equipo (opcional)",
-    "newTournamentLabel": "Nuevo torneo"
+    "newTournamentLabel": "Nuevo torneo",
+    "mode": "Modo de anotación",
+    "modeStandard": "Anotador",
+    "modeCoach": "Entrenador",
+    "myTeam": "Mi equipo",
+    "opponent": "Rival",
+    "coachHint": "Tu equipo juega como Local. Marca cada rally como punto ganado (con detalles) o perdido (un toque)."
   },
   "tournament": {
     "shareStandings": "Compartir clasificación",
@@ -277,7 +283,11 @@
     "streak": "Racha",
     "biggestLead": "Mayor ventaja",
     "topAttack": "Mejor ataque",
-    "streakNote": "{{team}} en racha"
+    "streakNote": "{{team}} en racha",
+    "pointScored": "Punto ganado",
+    "pointLost": "Punto perdido",
+    "lostHint": "Un toque · sin detalles",
+    "pointLostToast": "Punto perdido · {{score}}"
   },
   "point": {
     "title": "Punto del Equipo {{team}}",

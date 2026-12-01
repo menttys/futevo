@@ -19,6 +19,10 @@ export const styles = StyleSheet.create((theme, rt) => ({
   teams: {
     gap: 8,
   },
+  // Scorekeeper / Coach switch above the team cards.
+  mode: {
+    gap: 6,
+  },
   teamsWide: {
     flexDirection: "row",
     alignItems: "stretch",

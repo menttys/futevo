@@ -1,6 +1,6 @@
 import { useCallback } from "react"
 
-import type { Match, MatchPoint, PointDetails, TeamSide } from "@/@types/futevo"
+import type { Match, MatchMode, MatchPoint, PointDetails, TeamSide } from "@/@types/futevo"
 import { DEFAULT_WIN_BY } from "@/constants/App"
 import { Collections } from "@/constants/Collections"
 import { db } from "@/hooks/useFirebase"
@@ -21,6 +21,7 @@ type StartMatchParams = {
   round?: string
   teamNameA?: string
   teamNameB?: string
+  mode?: MatchMode
 }
 
 export const useMatches = () => {
@@ -43,6 +44,7 @@ export const useMatches = () => {
       round,
       teamNameA,
       teamNameB,
+      mode,
     }: StartMatchParams): Match => {
       const match: Match = {
         id: generateDocId(Collections.MATCH),
@@ -55,6 +57,8 @@ export const useMatches = () => {
         round,
         teamNameA,
         teamNameB,
+        // Only stored for coach matches; absent reads as "standard".
+        mode: mode === "coach" ? "coach" : undefined,
         status: "in_progress",
         scoreA: 0,
         scoreB: 0,
@@ -108,6 +112,12 @@ export const useMatches = () => {
     [persistMatch, applyPoints]
   )
 
+  // Coach mode: the rally was lost. One tap, no details — the opponent (side B) scores.
+  const losePoint = useCallback(
+    (matchId: string): void => addPoint(matchId, "B", {}),
+    [addPoint]
+  )
+
   const undoLastPoint = useCallback(
     (matchId: string): void => {
       const match = useMatchStore.getState().matches?.find((m) => m.id === matchId)
@@ -139,5 +149,5 @@ export const useMatches = () => {
     deleteDoc(doc(db, Collections.MATCH, matchId)).catch(console.error)
   }, [])
 
-  return { startMatch, addPoint, undoLastPoint, finishMatch, deleteMatch }
+  return { startMatch, addPoint, losePoint, undoLastPoint, finishMatch, deleteMatch }
 }

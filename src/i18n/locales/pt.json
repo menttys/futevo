@@ -194,7 +194,13 @@
     "winBy": "Vence por",
     "clubPlaceholder": "Clube",
     "teamNamePlaceholder": "Nome do time (opcional)",
-    "newTournamentLabel": "Novo torneio"
+    "newTournamentLabel": "Novo torneio",
+    "mode": "Modo de marcação",
+    "modeStandard": "Marcador",
+    "modeCoach": "Treinador",
+    "myTeam": "Meu time",
+    "opponent": "Adversário",
+    "coachHint": "Seu time joga como Casa. Marque cada rali como ponto feito (com detalhes) ou perdido (um toque)."
   },
   "tournament": {
     "shareStandings": "Compartilhar classificação",
@@ -277,7 +283,11 @@
     "streak": "Sequência",
     "biggestLead": "Maior vantagem",
     "topAttack": "Melhor ataque",
-    "streakNote": "{{team}} em sequência"
+    "streakNote": "{{team}} em sequência",
+    "pointScored": "Ponto feito",
+    "pointLost": "Ponto perdido",
+    "lostHint": "Um toque · sem detalhes",
+    "pointLostToast": "Ponto perdido · {{score}}"
   },
   "point": {
     "title": "Ponto da Dupla {{team}}",

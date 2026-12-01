@@ -59,6 +59,11 @@ export type PointDetails = Pick<
 
 export type MatchStatus = "in_progress" | "completed"
 
+// "standard": a neutral scorekeeper logs both teams' points in detail.
+// "coach": the user follows their own team (always Home / side A) and marks each rally as
+// scored (full details) or lost (one tap, no details). Absent on a match = "standard".
+export type MatchMode = "standard" | "coach"
+
 export type Match = {
   id: string
   userId: string
@@ -67,6 +72,7 @@ export type Match = {
   teamB: [Player["id"], Player["id"]]
   targetScore: number
   winBy: number
+  mode?: MatchMode
   status: MatchStatus
   winner?: TeamSide
   scoreA: number

@@ -1,4 +1,4 @@
-import type { Match, TeamSide, Tournament } from "@/@types/futevo"
+import type { Match, MatchPoint, TeamSide, Tournament } from "@/@types/futevo"
 import { clubForSide } from "@/utils/tournament"
 
 // How a side reads on cards: its club (or friendly team name), else the dupla "Rafa / Bel".
@@ -59,4 +59,16 @@ export function pointSummary(
   parts: (string | undefined)[]
 ): string {
   return [`${point.scoreAAfter}–${point.scoreBAfter}`, ...parts].filter(Boolean).join(" · ")
+}
+
+export function isCoachMatch(match: Pick<Match, "mode">): boolean {
+  return match.mode === "coach"
+}
+
+// A point logged without any detail: the one-tap "Point lost" of coach mode. (Court mode's
+// opponent-error point also has no zone, but it carries an attack type.)
+export function isBarePoint(
+  point: Pick<MatchPoint, "zone" | "ballOut" | "attackType" | "scoringPlayerId">
+): boolean {
+  return point.zone === undefined && !point.ballOut && !point.attackType && !point.scoringPlayerId
 }
