@@ -80,7 +80,14 @@ export const styles = StyleSheet.create((theme) => ({
   },
   listWrapper: {
     flex: 1,
+    paddingTop: 4,
   },
+  listRow: {
+    paddingHorizontal: theme.gutter,
+  },
+  listFooter: (height: number) => ({
+    height,
+  }),
   listContent: {
     ...WEB_CONTENT,
     paddingHorizontal: theme.gutter,

@@ -216,6 +216,11 @@ export function MatchesListScreen() {
     [matches, navigation, openMatch, playerName, tournamentOf, t, currentLanguage, wide]
   )
 
+  const renderRow = useCallback(
+    (info: { item: Row }) => <View style={styles.listRow}>{renderItem(info)}</View>,
+    [renderItem]
+  )
+
   const onNewMatch = () =>
     navigation.navigate(TabRoutes.MATCH_FLOW, { screen: MatchesRoutes.NEW_MATCH })
 
@@ -396,23 +401,27 @@ export function MatchesListScreen() {
             getItemType={(item) =>
               item.type === "match" && item.match.status === "in_progress" ? "live" : item.type
             }
-            renderItem={renderItem}
-            contentContainerStyle={{ ...styles.listContent, paddingBottom: tabBarInset + 16 }}
+            renderItem={renderRow}
+            ListFooterComponent={<View style={styles.listFooter(tabBarInset + 16)} />}
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
-              <EmptyState
-                title={isSearching ? t("matches.noResultsTitle") : t("matches.emptyTitle")}
-                subtitle={isSearching ? t("matches.noResultsSubtitle") : t("matches.emptySubtitle")}
-                actionLabel={isSearching ? undefined : t("tabs.newMatch")}
-                onAction={
-                  isSearching
-                    ? undefined
-                    : () =>
-                        navigation.navigate(TabRoutes.MATCH_FLOW, {
-                          screen: MatchesRoutes.NEW_MATCH,
-                        })
-                }
-              />
+              <View style={styles.listRow}>
+                <EmptyState
+                  title={isSearching ? t("matches.noResultsTitle") : t("matches.emptyTitle")}
+                  subtitle={
+                    isSearching ? t("matches.noResultsSubtitle") : t("matches.emptySubtitle")
+                  }
+                  actionLabel={isSearching ? undefined : t("tabs.newMatch")}
+                  onAction={
+                    isSearching
+                      ? undefined
+                      : () =>
+                          navigation.navigate(TabRoutes.MATCH_FLOW, {
+                            screen: MatchesRoutes.NEW_MATCH,
+                          })
+                  }
+                />
+              </View>
             }
           />
         </View>

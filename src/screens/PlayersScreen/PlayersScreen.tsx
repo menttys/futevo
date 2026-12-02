@@ -110,6 +110,11 @@ export function PlayersScreen() {
     [matches, navigation, t]
   )
 
+  const renderRow = useCallback(
+    (info: { item: Row; index: number }) => <View style={styles.listRow}>{renderItem(info)}</View>,
+    [renderItem]
+  )
+
   // Desktop: A–Z groups, each a 3-column grid of player cards.
   const groups = useMemo(() => {
     const out: { key: string; letter: string; items: { item: Row; index: number }[] }[] = []
@@ -248,21 +253,23 @@ export function PlayersScreen() {
             data={rows}
             keyExtractor={(item) => item.key}
             getItemType={(item) => item.type}
-            renderItem={renderItem}
-            ListHeaderComponent={ranking}
-            contentContainerStyle={{ ...styles.listContent, paddingBottom: tabBarInset + 88 }}
+            renderItem={renderRow}
+            ListHeaderComponent={<View style={styles.listRow}>{ranking}</View>}
+            ListFooterComponent={<View style={styles.listFooter(tabBarInset + 88)} />}
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
-              isFiltering ? (
-                <EmptyState title={t("players.noResults")} />
-              ) : (
-                <EmptyState
-                  title={t("players.emptyTitle")}
-                  subtitle={t("players.emptySubtitle")}
-                  actionLabel={t("players.add")}
-                  onAction={() => navigation.navigate(PlayersRoutes.ADD_PLAYER)}
-                />
-              )
+              <View style={styles.listRow}>
+                {isFiltering ? (
+                  <EmptyState title={t("players.noResults")} />
+                ) : (
+                  <EmptyState
+                    title={t("players.emptyTitle")}
+                    subtitle={t("players.emptySubtitle")}
+                    actionLabel={t("players.add")}
+                    onAction={() => navigation.navigate(PlayersRoutes.ADD_PLAYER)}
+                  />
+                )}
+              </View>
             }
           />
         </View>
