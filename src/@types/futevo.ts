@@ -1,6 +1,7 @@
+// "Loby" was retired: a lob always lands in the back row, so the zone already records it.
+// Older points may still carry attackType "loby"; its label stays in the locales so they render.
 export const ATTACK_TYPES = [
   { id: "pingo", label: "Pingo" },
-  { id: "loby", label: "Loby" },
   { id: "shark", label: "Shark" },
   { id: "ace", label: "Ace" },
   { id: "head", label: "Head attack" },
@@ -35,6 +36,9 @@ export type MatchPoint = {
   id: string
   team: TeamSide
   scoringPlayerId?: Player["id"]
+  // Opponent-error points only: who made the mistake, a player of the team that did not score.
+  // Such a point has no scorer. Absent on points recorded before mistakes were tracked.
+  errorPlayerId?: Player["id"]
   // Zone on the opponent's half where the point landed; absent when ballOut.
   zone?: CourtZone
   // Legacy: which half the zone belongs to. New points always land on the opponent's half.
@@ -54,7 +58,7 @@ export type MatchPoint = {
 // What the user records when a team scores; the rest of a MatchPoint is derived.
 export type PointDetails = Pick<
   MatchPoint,
-  "zone" | "attackType" | "ballOut" | "scoringPlayerId" | "shotFrom" | "landedAt"
+  "zone" | "attackType" | "ballOut" | "scoringPlayerId" | "errorPlayerId" | "shotFrom" | "landedAt"
 >
 
 export type MatchStatus = "in_progress" | "completed"

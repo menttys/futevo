@@ -1,8 +1,8 @@
-import type { AttackTypeId, CourtZone, PointDetails, TeamSide } from "@/@types/futevo"
+import type { AttackTypeId, CourtZone, Player, PointDetails, TeamSide } from "@/@types/futevo"
 import type { CourtHit, CourtRect, Point2D } from "@/utils/courtGesture"
 import { locateOnCourt, suggestAttackType, toCourtPosition } from "@/utils/courtGesture"
 import type { SelectionPhase } from "@/utils/courtSelection"
-import { dragPhase, homeZone, zoneCenter } from "@/utils/courtSelection"
+import { dragPhase, homeZone, opponentOf, zoneCenter } from "@/utils/courtSelection"
 
 // Court mode's rules, kept free of React so they can be tested on their own. The screen owns the
 // state and the gestures; every decision about what a touch does is made here.
@@ -17,6 +17,8 @@ export type PlacedLanding = {
   hit: CourtHit
   landing: Point2D
   attackType?: AttackTypeId
+  // Picked in the points sheet when the attack type is opponent error.
+  errorPlayerId?: Player["id"]
 }
 
 // Squares players were moved to this rally; anyone missing stands on their home square.
@@ -73,7 +75,21 @@ export function placeLanding(
 
 // Tapping the selected attack chip again clears it, as on the points screen.
 export function toggleAttack(placed: PlacedLanding, next: AttackTypeId): PlacedLanding {
-  return { ...placed, attackType: placed.attackType === next ? undefined : next }
+  return {
+    ...placed,
+    attackType: placed.attackType === next ? undefined : next,
+    errorPlayerId: undefined,
+  }
+}
+
+// Tapping the selected player again clears them.
+export function toggleErrorPlayer(placed: PlacedLanding, next: Player["id"]): PlacedLanding {
+  return { ...placed, errorPlayerId: placed.errorPlayerId === next ? undefined : next }
+}
+
+// An opponent-error landing can only be confirmed once someone is named for the mistake.
+export function canConfirmLanding(placed: PlacedLanding): boolean {
+  return placed.attackType !== "opponentError" || !!placed.errorPlayerId
 }
 
 // --- Moving a player ------------------------------------------------------------------------
@@ -156,8 +172,8 @@ export function resolveDrop(args: {
 // --- Taps -----------------------------------------------------------------------------------
 
 export type TapOutcome =
-  // After Opp. error: the tapped player's team wins the point.
-  | { kind: "opponentError"; team: TeamSide }
+  // After Opp. error: the tapped player made the mistake, so the other team wins the point.
+  | { kind: "opponentError"; team: TeamSide; errorPlayerId: Player["id"] }
   // With a landing placed: tapping the other side moves the landing to exactly that spot.
   | { kind: "moveLanding"; placed: PlacedLanding }
   | { kind: "none" }
@@ -173,7 +189,9 @@ export function resolveTap(args: {
   const { point, tokens, court, placed, errorMode, hitRadius } = args
   if (errorMode) {
     const token = tokenAt(tokens, point, hitRadius)
-    return token ? { kind: "opponentError", team: token.team } : { kind: "none" }
+    return token
+      ? { kind: "opponentError", team: opponentOf(token.team), errorPlayerId: token.id }
+      : { kind: "none" }
   }
   const placedToken = placed ? tokens.find((token) => token.id === placed.playerId) : undefined
   const hit = locateOnCourt(point, court)
@@ -183,24 +201,12 @@ export function resolveTap(args: {
   return { kind: "none" }
 }
 
-// --- Footer actions -------------------------------------------------------------------------
+// --- Points ---------------------------------------------------------------------------------
 
-export type OpponentErrorOutcome =
-  // A landing is placed: the error goes straight to that player's team.
-  | { kind: "record"; team: TeamSide }
-  // Nobody placed: toggle the "tap a player from the winning team" mode.
-  | { kind: "toggleMode" }
-
-export function resolveOpponentError(
-  placed: PlacedLanding | null,
-  tokens: CourtToken[]
-): OpponentErrorOutcome {
-  const placedToken = placed ? tokens.find((token) => token.id === placed.playerId) : undefined
-  return placedToken ? { kind: "record", team: placedToken.team } : { kind: "toggleMode" }
+// What an opponent-error point records: nobody scores it, someone gives it away.
+export function opponentErrorPoint(errorPlayerId: Player["id"]): PointDetails {
+  return { attackType: "opponentError", errorPlayerId }
 }
-
-// What an opponent-error point records.
-export const OPPONENT_ERROR_POINT: PointDetails = { attackType: "opponentError" }
 
 // What Confirm point records for a placed landing. An ace is always a serve, so where the shot
 // started says nothing about it and is left out.
@@ -209,6 +215,13 @@ export function confirmedPoint(
   token: CourtToken,
   court: CourtRect
 ): PointDetails {
+  if (placed.attackType === "opponentError" && placed.errorPlayerId) {
+    return {
+      ...opponentErrorPoint(placed.errorPlayerId),
+      zone: placed.hit.zone,
+      landedAt: toCourtPosition(placed.landing, court),
+    }
+  }
   return {
     zone: placed.hit.zone,
     attackType: placed.attackType,

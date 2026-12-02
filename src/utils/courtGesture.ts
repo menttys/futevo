@@ -43,11 +43,9 @@ function depthFromNet(y: number, court: CourtRect): number {
 // Where the ball landed decides the attack when the user doesn't pick one:
 //   Ace   — the gesture started behind the scorer's own baseline (a serve)
 //   Pingo — a soft touch that dies in the row closest to the net
-//   Loby  — a lift that lands deep, in the baseline row
-//   Shark — everything in between
+//   Shark — everything deeper (a lob to the baseline is told apart by its zone, not a type)
 // The result only pre-selects a chip; the user can always change it before confirming.
 export const PINGO_MAX_DEPTH = 1 / 3
-export const LOBY_MIN_DEPTH = 2 / 3
 
 export function suggestAttackType(
   origin: Point2D,
@@ -60,8 +58,7 @@ export function suggestAttackType(
   if (behindBaseline) return "ace"
 
   const depth = depthFromNet(landing.y, court)
-  if (depth <= PINGO_MAX_DEPTH) return "pingo"
-  if (depth >= LOBY_MIN_DEPTH) return "loby"
+  if (depth < PINGO_MAX_DEPTH) return "pingo"
   return "shark"
 }
 

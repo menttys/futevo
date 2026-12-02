@@ -125,6 +125,7 @@
     "namePlaceholder": "Nome do jogador",
     "add": "Adicionar jogador",
     "profile": {
+      "mistakes": "Erros",
       "photo": "Foto",
       "choosePhoto": "Escolher foto",
       "changePhoto": "Trocar foto",
@@ -248,6 +249,7 @@
     "pointLog": "Histórico de pontos",
     "pointLogEntry": "#{{number}} · Dupla {{side}} · {{where}}",
     "ballOut": "Bola fora",
+    "errorBy": "Erro: {{name}}",
     "zone": "Zona {{zone}}",
     "attacks": "Ataques",
     "rematch": "Revanche",
@@ -265,6 +267,7 @@
       "summary": "Resumo"
     },
     "stats": {
+      "mistakes": "Erros",
       "pointsScored": "Pontos feitos"
     },
     "defaultAttack": "Ataque",
@@ -292,7 +295,6 @@
   "point": {
     "title": "Ponto da Dupla {{team}}",
     "whereLanded": "Onde a bola caiu na quadra da Dupla {{team}}?",
-    "ballOut": "Bola fora",
     "attackType": "Tipo de ataque",
     "whoScored": "Quem pontuou?",
     "confirm": "Confirmar ponto",
@@ -300,6 +302,8 @@
     "save": "Salvar ponto",
     "stepWhere": "1 · Onde caiu?",
     "stepAttack": "2 · Qual ataque?",
+    "stepError": "3 · Quem errou?",
+    "whoErred": "Quem errou?",
     "stepWho": "3 · Quem marcou?",
     "courtNote": "Quadra adversária · rede no topo"
   },
@@ -362,7 +366,7 @@
     "chipCancelTitle": "Solte para cancelar",
     "chipCancelSubtitle": "{{name}} volta para o seu quadrado",
     "chipErrorTitle": "Erro do adversário",
-    "chipErrorSubtitle": "Toque em um jogador do time que ganha o ponto",
+    "chipErrorSubtitle": "Toque no jogador que errou",
     "hintIdle": "Toque em uma ficha para pegá-la",
     "hintPicked": "Segure e arraste até a zona onde caiu",
     "hintValid": "Solte para marcar a queda · deslize para fora da quadra para cancelar",

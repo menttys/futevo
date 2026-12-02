@@ -5,6 +5,8 @@ export type PlayerStats = {
   playerId: Player["id"]
   points: number
   attacks: Record<AttackTypeId, number>
+  // Points this player gave away through their own errors.
+  mistakes: number
 }
 
 // Tallies points and attack types per scorer. Points without a recorded scorer
@@ -19,9 +21,11 @@ export function computePlayerStats(points: MatchPoint[], playerIds: string[]): P
     points.forEach((point) => {
       if (point.scoringPlayerId !== playerId) return
       total += 1
-      if (point.attackType) attacks[point.attackType] += 1
+      // Skips retired types (e.g. an old "loby") that have no counter.
+      if (point.attackType && point.attackType in attacks) attacks[point.attackType] += 1
     })
-    return { playerId, points: total, attacks }
+    const mistakes = points.filter((point) => point.errorPlayerId === playerId).length
+    return { playerId, points: total, attacks, mistakes }
   })
 }
 
@@ -82,6 +86,8 @@ export type PlayerInsights = {
   // Points this player scored, for the landing-zone grid.
   points: MatchPoint[]
   topZone?: number
+  // Points this player gave away through their own errors, across all matches.
+  mistakes: number
 }
 
 export function playerInsights(
@@ -138,5 +144,6 @@ export function playerInsights(
       .slice(0, 3),
     points,
     topZone,
+    mistakes: matches.flatMap((m) => m.points).filter((p) => p.errorPlayerId === playerId).length,
   }
 }

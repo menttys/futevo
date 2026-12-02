@@ -125,6 +125,7 @@
     "namePlaceholder": "Player name",
     "add": "Add player",
     "profile": {
+      "mistakes": "Errors",
       "photo": "Photo",
       "choosePhoto": "Choose photo",
       "changePhoto": "Change photo",
@@ -248,6 +249,7 @@
     "pointLog": "Point log",
     "pointLogEntry": "#{{number}} · Team {{side}} · {{where}}",
     "ballOut": "Ball out",
+    "errorBy": "Error: {{name}}",
     "zone": "Zone {{zone}}",
     "attacks": "Attacks",
     "rematch": "Rematch",
@@ -265,6 +267,7 @@
       "summary": "Summary"
     },
     "stats": {
+      "mistakes": "Errors",
       "pointsScored": "Points scored"
     },
     "defaultAttack": "Attack",
@@ -292,7 +295,6 @@
   "point": {
     "title": "Point for Team {{team}}",
     "whereLanded": "Where did it land on Team {{team}}'s court?",
-    "ballOut": "Ball out",
     "attackType": "Type of attack",
     "whoScored": "Who scored?",
     "confirm": "Confirm point",
@@ -300,6 +302,8 @@
     "save": "Save point",
     "stepWhere": "1 · Where did it land?",
     "stepAttack": "2 · Which attack?",
+    "stepError": "3 · Who made the error?",
+    "whoErred": "Who made the error?",
     "stepWho": "3 · Who scored?",
     "courtNote": "Opponent's court · net at the top"
   },
@@ -362,7 +366,7 @@
     "chipCancelTitle": "Release to cancel",
     "chipCancelSubtitle": "{{name}} goes back to their square",
     "chipErrorTitle": "Opponent error",
-    "chipErrorSubtitle": "Tap a player on the team that wins it",
+    "chipErrorSubtitle": "Tap the player who made the error",
     "hintIdle": "Touch a token to pick it up",
     "hintPicked": "Hold and drag to the landing zone",
     "hintValid": "Release to place the landing · slide off the court to cancel",

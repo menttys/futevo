@@ -6,7 +6,7 @@ A footvolley (futevôlei) match tracker built as a hybrid project: one TypeScrip
 
 - **Roster**: manage the players on your account (name + color).
 - **Live matches**: two teams of two, configurable `targetScore` and `winBy` margin (default 2). No sets — first to the target with the required margin wins.
-- **Point entry**: log each point with its 3x3 court zone (1–9, row-major) and attack type (Pingo, Loby, Shark), or mark it as ball out.
+- **Point entry**: log each point with its 3x3 court zone (1–9, row-major) and attack type (Pingo, Shark, Ace, Head attack, Opponent error). Pingo is only offered for the row next to the net.
 - **Undo**: scores are always recomputed from the point list (`src/utils/matchScoring.ts`), so dropping the last point can never drift.
 - **Tournaments**: group matches under a tournament and round.
 - **Sync**: Firebase Auth (Google Sign-In) + Firestore, with live sync between iOS and web.

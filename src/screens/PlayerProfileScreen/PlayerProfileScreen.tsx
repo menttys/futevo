@@ -212,6 +212,7 @@ export function PlayerProfileScreen() {
                   value={partner ? firstName(partner.name) : "–"}
                   label={t("players.profile.bestPartner")}
                 />
+                <StatTile value={String(insights.mistakes)} label={t("players.profile.mistakes")} />
               </View>
 
               <View style={styles.pairRow}>
@@ -358,6 +359,7 @@ export function PlayerProfileScreen() {
                 value={partner ? firstName(partner.name) : "–"}
                 label={t("players.profile.bestPartner")}
               />
+              <StatTile value={String(insights.mistakes)} label={t("players.profile.mistakes")} />
             </View>
 
             <View style={styles.card}>

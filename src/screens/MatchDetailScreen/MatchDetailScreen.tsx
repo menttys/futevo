@@ -310,7 +310,10 @@ export function MatchDetailScreen() {
                   label={t("match.longestStreak")}
                 />
                 <StatTile value={String(aces)} label={t("attackTypes.ace")} />
-                <StatTile value={String(ballOuts)} label={t("match.ballOut")} />
+                {/* Ball out can no longer be recorded; older matches still show theirs. */}
+                {ballOuts > 0 ? (
+                  <StatTile value={String(ballOuts)} label={t("match.ballOut")} />
+                ) : null}
               </View>
             ) : null}
           </>

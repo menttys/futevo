@@ -7,11 +7,11 @@ import { useLanguage } from "@/i18n"
 import type { AttackTypePickerProps } from "./AttackTypePicker.d"
 import { styles } from "./AttackTypePicker.styles"
 
-export function AttackTypePicker({ selected, onSelect }: AttackTypePickerProps) {
+export function AttackTypePicker({ selected, hidePingo, onSelect }: AttackTypePickerProps) {
   const { t } = useLanguage()
   return (
     <View style={styles.grid}>
-      {ATTACK_TYPES.map((attack) => {
+      {ATTACK_TYPES.filter((attack) => !(hidePingo && attack.id === "pingo")).map((attack) => {
         const isSelected = attack.id === selected
         return (
           <Pressable

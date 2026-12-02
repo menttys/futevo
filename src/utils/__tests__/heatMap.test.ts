@@ -16,7 +16,7 @@ function point(overrides: Partial<MatchPoint>): MatchPoint {
 describe("computeHeatMap", () => {
   const points = [
     point({ id: "1", team: "A", zone: 5, attackType: "pingo", scoringPlayerId: "p1" }),
-    point({ id: "2", team: "A", zone: 5, attackType: "loby", scoringPlayerId: "p2" }),
+    point({ id: "2", team: "A", zone: 5, attackType: "shark", scoringPlayerId: "p2" }),
     point({ id: "3", team: "B", zone: 1, attackType: "pingo", scoringPlayerId: "p3" }),
     point({ id: "4", team: "B", ballOut: true, scoringPlayerId: "p3" }),
   ]

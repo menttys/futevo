@@ -37,7 +37,7 @@ src/
   and an ordered `points` array. No sets — first to `targetScore` with the required
   margin wins.
 - **MatchPoint**: which team scored, the 3x3 `CourtZone` (1-9, row-major) where the
-  point was decided, the `AttackTypeId` used (Pingo/Loby/Shark, extend via
+  point was decided, the `AttackTypeId` used (Pingo/Shark/Ace/…, extend via
   `ATTACK_TYPES` in `src/@types/futevo.ts`), and the running score after the point.
 - Scores are always **recomputed from the point list**, never incremented in place —
   see `src/utils/matchScoring.ts`. This is what makes undo correct: dropping the

@@ -125,6 +125,7 @@
     "namePlaceholder": "Nombre del jugador",
     "add": "Agregar jugador",
     "profile": {
+      "mistakes": "Errores",
       "photo": "Foto",
       "choosePhoto": "Elegir foto",
       "changePhoto": "Cambiar foto",
@@ -248,6 +249,7 @@
     "pointLog": "Historial de puntos",
     "pointLogEntry": "#{{number}} · Equipo {{side}} · {{where}}",
     "ballOut": "Balón afuera",
+    "errorBy": "Error: {{name}}",
     "zone": "Zona {{zone}}",
     "attacks": "Ataques",
     "rematch": "Revancha",
@@ -265,6 +267,7 @@
       "summary": "Resumen"
     },
     "stats": {
+      "mistakes": "Errores",
       "pointsScored": "Puntos hechos"
     },
     "defaultAttack": "Ataque",
@@ -292,7 +295,6 @@
   "point": {
     "title": "Punto del Equipo {{team}}",
     "whereLanded": "¿Dónde cayó el balón en la cancha del Equipo {{team}}?",
-    "ballOut": "Balón afuera",
     "attackType": "Tipo de ataque",
     "whoScored": "¿Quién anotó?",
     "confirm": "Confirmar punto",
@@ -300,6 +302,8 @@
     "save": "Guardar punto",
     "stepWhere": "1 · ¿Dónde cayó?",
     "stepAttack": "2 · ¿Qué ataque?",
+    "stepError": "3 · ¿Quién cometió el error?",
+    "whoErred": "¿Quién cometió el error?",
     "stepWho": "3 · ¿Quién anotó?",
     "courtNote": "Campo rival · red arriba"
   },
@@ -362,7 +366,7 @@
     "chipCancelTitle": "Suelta para cancelar",
     "chipCancelSubtitle": "{{name}} vuelve a su casilla",
     "chipErrorTitle": "Error del rival",
-    "chipErrorSubtitle": "Toca a un jugador del equipo que gana el punto",
+    "chipErrorSubtitle": "Toca al jugador que cometió el error",
     "hintIdle": "Toca una ficha para tomarla",
     "hintPicked": "Mantén y arrastra hasta la zona donde cayó",
     "hintValid": "Suelta para marcar la caída · desliza fuera de la cancha para cancelar",

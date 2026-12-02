@@ -19,9 +19,9 @@ describe("locateOnCourt", () => {
 describe("suggestAttackType", () => {
   const origin = { x: 150, y: 450 }
 
-  it("suggests pingo near the net, loby deep, shark between", () => {
+  it("suggests pingo near the net and shark anywhere deeper", () => {
     expect(suggestAttackType(origin, { x: 150, y: 250 }, court, "A")).toBe("pingo")
-    expect(suggestAttackType(origin, { x: 150, y: 20 }, court, "A")).toBe("loby")
+    expect(suggestAttackType(origin, { x: 150, y: 20 }, court, "A")).toBe("shark")
     expect(suggestAttackType(origin, { x: 150, y: 150 }, court, "A")).toBe("shark")
   })
 

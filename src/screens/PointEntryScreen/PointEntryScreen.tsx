@@ -8,21 +8,22 @@ import type { AttackTypeId, CourtZone, Player, TeamSide } from "@/@types/futevo"
 import { AppButton } from "@/components/AppButton"
 import { AttackTypePicker } from "@/components/AttackTypePicker"
 import { CourtGrid } from "@/components/CourtGrid"
-import { PlayerAvatar } from "@/components/PlayerAvatar"
+import { PlayerChoice } from "@/components/PlayerChoice"
 import { useMatches } from "@/hooks/useMatches"
 import { useLanguage } from "@/i18n"
 import { MatchesStackParamList } from "@/navigation/types"
 import { useMatchStore } from "@/store/matchState"
 import { usePlayerStore } from "@/store/playerState"
 import { useTournamentStore } from "@/store/tournamentState"
-import { firstName, sideLabel } from "@/utils/matchLabels"
+import { sideLabel } from "@/utils/matchLabels"
 
 import { styles } from "./PointEntryScreen.styles"
 
 type NavigationProp = StackNavigationProp<MatchesStackParamList, "PointEntry">
 type PointEntryRouteProp = RouteProp<MatchesStackParamList, "PointEntry">
 
-// Three taps: where it landed, which attack, who scored. A sheet over the live score.
+// Three taps: where it landed, which attack, who scored (or, on an opponent error, who made it).
+// A sheet over the live score.
 export function PointEntryScreen() {
   const { t } = useLanguage()
   const navigation = useNavigation<NavigationProp>()
@@ -33,44 +34,55 @@ export function PointEntryScreen() {
   const { addPoint } = useMatches()
 
   const [zone, setZone] = useState<CourtZone | undefined>()
-  const [ballOut, setBallOut] = useState(false)
   const [attackType, setAttackType] = useState<AttackTypeId | undefined>()
-  const [scoringPlayerId, setScoringPlayerId] = useState<string | undefined>()
+  // The scorer, or on an opponent error the player who made it.
+  const [playerId, setPlayerId] = useState<string | undefined>()
 
   if (!match) return null
 
-  const teamIds = team === "A" ? match.teamA : match.teamB
-  const teamPlayers = teamIds.map((id) => allPlayers.find((p) => p.id === id)).filter((p): p is Player => !!p)
+  const playersOf = (side: TeamSide) =>
+    (side === "A" ? match.teamA : match.teamB)
+      .map((id) => allPlayers.find((p) => p.id === id))
+      .filter((p): p is Player => !!p)
   const playerName = (id: string) => allPlayers.find((p) => p.id === id)?.name ?? t("common.unknownPlayer")
   const teamName = sideLabel(match, tournament, team, playerName)
 
   // The point is decided on the opposing half, so that's the only court shown.
   const opponent: TeamSide = team === "A" ? "B" : "A"
+  const isError = attackType === "opponentError"
+  const choices = playersOf(isError ? opponent : team)
   // Attack type is optional: without one the point is logged as a plain attack.
-  // A scorer is required for in-court points whenever the team has known players.
-  const needsPlayer = teamPlayers.length > 0
-  const canConfirm = ballOut || (zone !== undefined && (!needsPlayer || !!scoringPlayerId))
+  // A player is required whenever that team has known players. An error needs no landing zone:
+  // the ball may never have reached the court.
+  const hasPlayer = choices.length === 0 || !!playerId
+  const canConfirm = hasPlayer && (isError || zone !== undefined)
 
   const nextA = match.scoreA + (team === "A" ? 1 : 0)
   const nextB = match.scoreB + (team === "B" ? 1 : 0)
 
+  // The grid is drawn net at top, so only zones 1-3 are close enough to the net for a pingo.
+  const hidePingo = zone !== undefined && zone > 3
+
   const handleSelectZone = (nextZone: CourtZone) => {
-    setBallOut(false)
     // Tapping the selected zone again clears it.
     setZone((current) => (current === nextZone ? undefined : nextZone))
+    if (nextZone > 3) setAttackType((current) => (current === "pingo" ? undefined : current))
   }
 
-  const handleToggleBallOut = () => {
-    // Choosing "out" discards any selected court zone.
-    setZone(undefined)
-    setBallOut((current) => !current)
-    setAttackType(undefined)
-    setScoringPlayerId(undefined)
+  const handleSelectAttack = (next: AttackTypeId) => {
+    const selected = attackType === next ? undefined : next
+    // Switching to or from opponent error changes which team is picked from.
+    if ((selected === "opponentError") !== isError) setPlayerId(undefined)
+    setAttackType(selected)
   }
 
   const handleConfirm = () => {
     if (!canConfirm) return
-    addPoint(match.id, team, ballOut ? { ballOut: true } : { zone, attackType, scoringPlayerId })
+    addPoint(match.id, team, {
+      zone,
+      attackType,
+      ...(isError ? { errorPlayerId: playerId } : { scoringPlayerId: playerId }),
+    })
     const updated = useMatchStore.getState().matches?.find((m) => m.id === match.id)
     if (updated?.status === "completed") {
       // A finishing point goes to the result.
@@ -115,48 +127,25 @@ export function PointEntryScreen() {
             <Text style={styles.step}>{t("point.stepWhere")}</Text>
             <CourtGrid side={opponent} selectedZone={zone} onSelectZone={handleSelectZone} />
             <Text style={styles.note}>{t("point.courtNote")}</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: ballOut }}
-              onPress={handleToggleBallOut}
-              style={styles.ballOut(ballOut)}
-            >
-              <Text style={styles.ballOutLabel(ballOut)}>{t("point.ballOut")}</Text>
-            </Pressable>
           </View>
 
-          {ballOut ? null : (
-            <View>
-              <Text style={styles.step}>{t("point.stepAttack")}</Text>
-              <AttackTypePicker
-                selected={attackType}
-                onSelect={(next) => setAttackType((current) => (current === next ? undefined : next))}
-              />
-            </View>
-          )}
+          <View>
+            <Text style={styles.step}>{t("point.stepAttack")}</Text>
+            <AttackTypePicker
+              selected={attackType}
+              hidePingo={hidePingo}
+              onSelect={handleSelectAttack}
+            />
+          </View>
 
-          {!ballOut && teamPlayers.length > 0 ? (
+          {choices.length > 0 ? (
             <View>
-              <Text style={styles.step}>{t("point.stepWho")}</Text>
-              <View style={styles.players}>
-                {teamPlayers.map((player) => {
-                  const selected = scoringPlayerId === player.id
-                  return (
-                    <Pressable
-                      key={player.id}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      onPress={() => setScoringPlayerId((current) => (current === player.id ? undefined : player.id))}
-                      style={({ pressed }) => styles.player(selected, pressed)}
-                    >
-                      <PlayerAvatar name={player.name} photoUri={player.photoUri} size={32} />
-                      <Text style={styles.playerName(selected)} numberOfLines={1}>
-                        {firstName(player.name)}
-                      </Text>
-                    </Pressable>
-                  )
-                })}
-              </View>
+              <Text style={styles.step}>{t(isError ? "point.stepError" : "point.stepWho")}</Text>
+              <PlayerChoice
+                players={choices}
+                selectedId={playerId}
+                onSelect={(next) => setPlayerId((current) => (current === next ? undefined : next))}
+              />
             </View>
           ) : null}
         </ScrollView>

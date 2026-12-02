@@ -1,14 +1,15 @@
 import {
+  canConfirmLanding,
   confirmedPoint,
-  OPPONENT_ERROR_POINT,
+  opponentErrorPoint,
   placeLanding,
   resolveDrop,
-  resolveOpponentError,
   resolveTap,
   screenPhase,
   squareFor,
   TAP_SLOP,
   toggleAttack,
+  toggleErrorPlayer,
   tokenAt,
 } from "../courtActions"
 import type { CourtToken, PlacedLanding, Squares } from "../courtActions"
@@ -84,7 +85,7 @@ describe("resolveDrop: releasing a carried player", () => {
           playerId: "vitinho",
           hit: { side: "B", zone: 2 },
           landing: { x: 172, y: 61 },
-          attackType: "loby",
+          attackType: "shark",
         },
       })
     })
@@ -96,7 +97,7 @@ describe("resolveDrop: releasing a carried player", () => {
       }
       expect(attackAt(250)).toBe("pingo") // row next to the net
       expect(attackAt(150)).toBe("shark") // middle row
-      expect(attackAt(50)).toBe("loby") // baseline row
+      expect(attackAt(50)).toBe("shark") // baseline row
     })
 
     it("works the same for the top team throwing down", () => {
@@ -155,7 +156,7 @@ describe("resolveDrop: releasing a carried player", () => {
       const outcome = drop(vitinho, { x: 50, y: 560 }, { placed })
       expect(outcome.kind).toBe("move")
       if (outcome.kind === "move") {
-        expect(outcome.placed).toEqual({ ...placed, attackType: "loby" })
+        expect(outcome.placed).toEqual({ ...placed, attackType: "shark" })
       }
     })
 
@@ -240,9 +241,17 @@ describe("resolveTap", () => {
     expect(tap({ x: 150, y: 50 })).toEqual({ kind: "none" })
   })
 
-  it("after Opp. error, gives the point to the tapped player's team", () => {
-    expect(tap(gilmar.center, { errorMode: true })).toEqual({ kind: "opponentError", team: "B" })
-    expect(tap(vitinho.center, { errorMode: true })).toEqual({ kind: "opponentError", team: "A" })
+  it("after Opp. error, blames the tapped player and gives the point to the other team", () => {
+    expect(tap(gilmar.center, { errorMode: true })).toEqual({
+      kind: "opponentError",
+      team: "A",
+      errorPlayerId: "gilmar",
+    })
+    expect(tap(vitinho.center, { errorMode: true })).toEqual({
+      kind: "opponentError",
+      team: "B",
+      errorPlayerId: "vitinho",
+    })
   })
 
   it("after Opp. error, ignores taps that miss every player, even with a landing placed", () => {
@@ -250,18 +259,36 @@ describe("resolveTap", () => {
   })
 })
 
-describe("resolveOpponentError (the Opp. error button)", () => {
-  it("records straight away for the placed player's team", () => {
-    const placed = placeLanding(gilmar, { x: 150, y: 550 }, { side: "A", zone: 8 }, court)
-    expect(resolveOpponentError(placed, tokens)).toEqual({ kind: "record", team: "B" })
+describe("opponent errors", () => {
+  const placed = placeLanding(vitinho, { x: 150, y: 50 }, { side: "B", zone: 2 }, court)
+  const errored = toggleAttack({ ...placed, attackType: undefined }, "opponentError")
+
+  it("records who made the mistake and no scorer", () => {
+    expect(opponentErrorPoint("gilmar")).toEqual({
+      attackType: "opponentError",
+      errorPlayerId: "gilmar",
+    })
   })
 
-  it("toggles tap-a-player mode when nothing is placed", () => {
-    expect(resolveOpponentError(null, tokens)).toEqual({ kind: "toggleMode" })
+  it("can only confirm an error landing once someone is blamed", () => {
+    expect(canConfirmLanding(placed)).toBe(true)
+    expect(canConfirmLanding(errored)).toBe(false)
+    expect(canConfirmLanding(toggleErrorPlayer(errored, "gilmar"))).toBe(true)
   })
 
-  it("records an opponent error with no zone or scorer", () => {
-    expect(OPPONENT_ERROR_POINT).toEqual({ attackType: "opponentError" })
+  it("keeps the landing but credits nobody with the point", () => {
+    expect(confirmedPoint(toggleErrorPlayer(errored, "gilmar"), vitinho, court)).toEqual({
+      zone: 2,
+      attackType: "opponentError",
+      errorPlayerId: "gilmar",
+      landedAt: { x: 150 / 300, y: 50 / 600 },
+    })
+  })
+
+  it("forgets the blamed player when tapped again or when the attack changes", () => {
+    const blamed = toggleErrorPlayer(errored, "gilmar")
+    expect(toggleErrorPlayer(blamed, "gilmar").errorPlayerId).toBeUndefined()
+    expect(toggleAttack(blamed, "shark").errorPlayerId).toBeUndefined()
   })
 })
 
@@ -270,13 +297,13 @@ describe("confirmedPoint (the Confirm point button)", () => {
     playerId: "vitinho",
     hit: { side: "B", zone: 2 },
     landing: { x: 172, y: 61 },
-    attackType: "loby",
+    attackType: "shark",
   }
 
   it("records the zone, attack, scorer, and where the shot started and landed", () => {
     expect(confirmedPoint(placed, vitinho, court)).toEqual({
       zone: 2,
-      attackType: "loby",
+      attackType: "shark",
       scoringPlayerId: "vitinho",
       shotFrom: { x: 50 / 300, y: 450 / 600 },
       landedAt: { x: 172 / 300, y: 61 / 600 },
@@ -305,11 +332,11 @@ describe("toggleAttack (the attack chips in the points sheet)", () => {
   const placed = placeLanding(vitinho, { x: 150, y: 50 }, { side: "B", zone: 2 }, court)
 
   it("selects another attack", () => {
-    expect(toggleAttack(placed, "shark").attackType).toBe("shark")
+    expect(toggleAttack(placed, "pingo").attackType).toBe("pingo")
   })
 
   it("clears the attack when the selected chip is tapped again", () => {
-    expect(toggleAttack(placed, "loby").attackType).toBeUndefined()
+    expect(toggleAttack(placed, "shark").attackType).toBeUndefined()
   })
 
   it("never touches the landing", () => {

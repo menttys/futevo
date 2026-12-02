@@ -17,6 +17,7 @@ export function PointLog({ points, teamA, teamB }: PointLogProps) {
         const scorer = point.ballOut
           ? undefined
           : teamPlayers.find((p) => p.id === point.scoringPlayerId)
+        const erred = [...teamA, ...teamB].find((p) => p.id === point.errorPlayerId)
         // A coach-mode "Point lost" carries no zone or attack, only the fact it was lost.
         const bare = isBarePoint(point)
         const attackLabel = point.attackType
@@ -35,9 +36,12 @@ export function PointLog({ points, teamA, teamB }: PointLogProps) {
                   ? t("match.ballOut")
                   : bare
                     ? t("match.pointLost")
-                    : t("match.zone", { zone: point.zone }),
+                    : point.zone
+                      ? t("match.zone", { zone: point.zone })
+                      : attackLabel,
               })}
-              {attackLabel ? ` · ${attackLabel}` : ""}
+              {attackLabel && (point.zone || bare) ? ` · ${attackLabel}` : ""}
+              {erred ? ` · ${t("match.errorBy", { name: erred.name })}` : ""}
               {scorer ? ` · ${scorer.name}` : ""}
             </Text>
             <Text style={styles.score}>

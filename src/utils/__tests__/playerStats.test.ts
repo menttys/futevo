@@ -1,5 +1,5 @@
-import type { Match } from "@/@types/futevo"
-import { computePlayerRecord } from "@/utils/playerStats"
+import type { Match, MatchPoint } from "@/@types/futevo"
+import { computePlayerRecord, computePlayerStats, playerInsights } from "@/utils/playerStats"
 
 const match = (
   id: string,
@@ -53,5 +53,38 @@ describe("computePlayerRecord", () => {
       bestPartnerId: undefined,
       lastResults: [],
     })
+  })
+})
+
+describe("mistakes", () => {
+  const error: MatchPoint = {
+    id: "p1",
+    team: "A",
+    attackType: "opponentError",
+    errorPlayerId: "duda",
+    scoreAAfter: 1,
+    scoreBAfter: 0,
+    createdAt: "2026-11-01T10:00:00.000Z",
+  }
+
+  it("counts an error against who made it and scores it for nobody", () => {
+    const [duda, rafa] = computePlayerStats([error], ["duda", "rafa"])
+    expect(duda).toMatchObject({ points: 0, mistakes: 1 })
+    expect(rafa).toMatchObject({ points: 0, mistakes: 0 })
+  })
+
+  it("adds up errors across matches, including live ones", () => {
+    const matches = ["completed", "in_progress"].map((status, index) => ({
+      ...match(
+        String(index),
+        ["rafa", "bel"],
+        ["duda", "leo"],
+        "A",
+        "2026-11-01T10:00:00.000Z",
+        status as Match["status"]
+      ),
+      points: [error],
+    }))
+    expect(playerInsights("duda", matches, (id) => id).mistakes).toBe(2)
   })
 })

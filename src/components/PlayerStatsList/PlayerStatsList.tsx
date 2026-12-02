@@ -42,7 +42,14 @@ export function PlayerStatsList({ points, teamA, teamB }: PlayerStatsListProps) 
               <Text style={styles.statLabel}>{t("match.stats.pointsScored")}</Text>
               <Text style={styles.statValue}>{s?.points ?? 0}</Text>
             </View>
-            {ATTACK_TYPES.map((attack) => (
+            <View style={styles.statRow}>
+              <Text style={styles.statLabel}>{t("match.stats.mistakes")}</Text>
+              <Text style={styles.statValue}>{s?.mistakes ?? 0}</Text>
+            </View>
+            {ATTACK_TYPES.filter(
+              // Errors are credited to whoever made them; only older points still have a scorer.
+              (attack) => attack.id !== "opponentError" || (s?.attacks.opponentError ?? 0) > 0
+            ).map((attack) => (
               <View key={attack.id} style={styles.statRow}>
                 <Text style={styles.statLabel}>{t(`attackTypes.${attack.id}`)}</Text>
                 <Text style={styles.statValue}>{s?.attacks[attack.id] ?? 0}</Text>

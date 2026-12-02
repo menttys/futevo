@@ -131,6 +131,14 @@ export function LiveMatchScreen() {
         : point.team === "A"
           ? homeName
           : awayName
+  // How a recent point was won; an error also names who made it.
+  const pointHow = (point: (typeof match.points)[number]) => {
+    if (point.ballOut) return t("match.ballOut")
+    if (point.errorPlayerId) {
+      return t("match.errorBy", { name: firstName(playerName(point.errorPlayerId)) })
+    }
+    return point.attackType ? t(`attackTypes.${point.attackType}`) : undefined
+  }
   const canUndo = match.points.length > 0
   // A completed match takes no more points, so the tap-to-score buttons are hidden.
   const isFull = match.status === "completed"
@@ -243,11 +251,7 @@ export function LiveMatchScreen() {
                     const scorer = point.scoringPlayerId
                       ? playerName(point.scoringPlayerId)
                       : undefined
-                    const how = point.ballOut
-                      ? t("match.ballOut")
-                      : point.attackType
-                        ? t(`attackTypes.${point.attackType}`)
-                        : undefined
+                    const how = pointHow(point)
                     const detail = [
                       how,
                       point.zone ? t("match.zone", { zone: point.zone }).toLowerCase() : undefined,
@@ -334,11 +338,7 @@ export function LiveMatchScreen() {
                   const scorer = point.scoringPlayerId
                     ? playerName(point.scoringPlayerId)
                     : undefined
-                  const how = point.ballOut
-                    ? t("match.ballOut")
-                    : point.attackType
-                      ? t(`attackTypes.${point.attackType}`)
-                      : undefined
+                  const how = pointHow(point)
                   return (
                     <View key={point.id} style={styles.chip}>
                       <Text style={styles.chipLabel}>

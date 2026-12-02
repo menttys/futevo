@@ -17,6 +17,7 @@ import type { CourtStatusChipProps } from "@/components/CourtStatusChip/CourtSta
 import { FutevoMark } from "@/components/FutevoMark"
 import { MeshBackground } from "@/components/MeshBackground"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
+import { PlayerChoice } from "@/components/PlayerChoice"
 import { useMatches } from "@/hooks/useMatches"
 import { useLanguage } from "@/i18n"
 import { Undo, X } from "@/lib/icons"
@@ -27,16 +28,17 @@ import { useTournamentStore } from "@/store/tournamentState"
 import { confirmAction } from "@/utils/confirmAction"
 import type { CourtToken, PlacedLanding, Squares } from "@/utils/courtActions"
 import {
+  canConfirmLanding,
   confirmedPoint,
   tokenAt as findTokenAt,
-  OPPONENT_ERROR_POINT,
+  opponentErrorPoint,
   resolveDrop,
-  resolveOpponentError,
   resolveTap,
   screenPhase,
   squareFor,
   TAP_SLOP,
   toggleAttack,
+  toggleErrorPlayer,
 } from "@/utils/courtActions"
 import type { Point2D } from "@/utils/courtGesture"
 import { zoneRect } from "@/utils/courtGesture"
@@ -136,8 +138,8 @@ export function GamifiedMatchScreen() {
     setSquares({})
   }
 
-  const recordOpponentError = (team: TeamSide) => {
-    addPoint(match.id, team, OPPONENT_ERROR_POINT)
+  const recordOpponentError = (team: TeamSide, errorPlayerId: string) => {
+    addPoint(match.id, team, opponentErrorPoint(errorPlayerId))
     resetSelection()
   }
 
@@ -185,7 +187,7 @@ export function GamifiedMatchScreen() {
       } else if (outcome.kind === "cancel") setPlaced(null)
     })
 
-  // Taps: pick the winning team after Opp. error, or move a placed landing to another spot.
+  // Taps: pick who made the mistake after Opp. error, or move a placed landing to another spot.
   const tap = Gesture.Tap()
     .runOnJS(true)
     .maxDistance(TAP_SLOP)
@@ -199,7 +201,9 @@ export function GamifiedMatchScreen() {
         errorMode,
         hitRadius: TOKEN_HIT_RADIUS,
       })
-      if (outcome.kind === "opponentError") recordOpponentError(outcome.team)
+      if (outcome.kind === "opponentError") {
+        recordOpponentError(outcome.team, outcome.errorPlayerId)
+      }
       else if (outcome.kind === "moveLanding") setPlaced(outcome.placed)
     })
 
@@ -207,7 +211,7 @@ export function GamifiedMatchScreen() {
 
   const handleConfirm = () => {
     const token = tokenFor(placed?.playerId)
-    if (!placed || !token) return
+    if (!placed || !token || !canConfirmLanding(placed)) return
     addPoint(match.id, token.team, confirmedPoint(placed, token, court))
     resetSelection()
   }
@@ -215,11 +219,13 @@ export function GamifiedMatchScreen() {
   const handleSelectAttack = (next: AttackTypeId) =>
     setPlaced((current) => (current ? toggleAttack(current, next) : current))
 
-  // With a player placed the error goes to their team; otherwise the next token tapped decides.
+  const handleSelectErrorPlayer = (playerId: string) =>
+    setPlaced((current) => (current ? toggleErrorPlayer(current, playerId) : current))
+
+  // The next token tapped is whoever made the mistake. Any placed landing is dropped.
   const handleOpponentError = () => {
-    const outcome = resolveOpponentError(placed, tokens)
-    if (outcome.kind === "record") recordOpponentError(outcome.team)
-    else setErrorMode((current) => !current)
+    setPlaced(null)
+    setErrorMode((current) => !current)
   }
 
   const handleUndo = () => {
@@ -247,6 +253,7 @@ export function GamifiedMatchScreen() {
   const landingSide: TeamSide = activeToken ? opponentOf(activeToken.team) : "B"
   const hoverHit = live && (live.phase === "valid" || live.phase === "move") ? live.hit : null
   const shownPlaced = phase === "placed" ? placed : null
+  const canConfirm = !!shownPlaced && canConfirmLanding(shownPlaced)
 
   const name = activeToken ? firstName(activeToken.player.name) : ""
   const chipPlayer = activeToken
@@ -507,9 +514,9 @@ export function GamifiedMatchScreen() {
         />
         <AppButton
           label={t("point.confirm")}
-          variant={phase === "placed" ? "primary" : "wash"}
+          variant={canConfirm ? "primary" : "wash"}
           labelStyle="body"
-          disabled={phase !== "placed"}
+          disabled={!canConfirm}
           onPress={handleConfirm}
           style={styles.footerButton}
         />
@@ -528,7 +535,23 @@ export function GamifiedMatchScreen() {
             })}
           </Text>
           <Text style={styles.sheetLabel}>{t("point.attackType")}</Text>
-          <AttackTypePicker selected={shownPlaced.attackType} onSelect={handleSelectAttack} />
+          <AttackTypePicker
+            selected={shownPlaced.attackType}
+            hidePingo={netEdge(shownPlaced.hit.side, shownPlaced.hit.zone) === null}
+            onSelect={handleSelectAttack}
+          />
+          {shownPlaced.attackType === "opponentError" ? (
+            <>
+              <Text style={styles.sheetLabel}>{t("point.whoErred")}</Text>
+              <PlayerChoice
+                players={tokens
+                  .filter((token) => token.team !== placedToken.team)
+                  .map((token) => token.player)}
+                selectedId={shownPlaced.errorPlayerId}
+                onSelect={handleSelectErrorPlayer}
+              />
+            </>
+          ) : null}
           <View style={styles.sheetActions}>
             <AppButton
               label={t("common.cancel")}
@@ -539,6 +562,7 @@ export function GamifiedMatchScreen() {
             />
             <AppButton
               label={t("point.confirm")}
+              disabled={!canConfirm}
               onPress={handleConfirm}
               style={styles.confirmButton}
             />
