@@ -11,6 +11,7 @@ import type { Match, Player } from "@/@types/futevo"
 import { AppButton } from "@/components/AppButton"
 import { Chip } from "@/components/Chip"
 import { EmptyState } from "@/components/EmptyState"
+import { ErrorRanking } from "@/components/ErrorRanking"
 import { MeshBackground } from "@/components/MeshBackground"
 import { PlayerRow } from "@/components/PlayerRow"
 import { ScreenHeader } from "@/components/ScreenHeader"
@@ -120,6 +121,14 @@ export function PlayersScreen() {
   }, [rows])
 
   const isFiltering = query.trim().length > 0 || country.length > 0
+  // The ranking compares the whole roster, so it steps aside while searching or filtering.
+  const ranking = isFiltering ? null : (
+    <ErrorRanking
+      players={players}
+      matches={matches}
+      onSelectPlayer={(playerId) => navigation.navigate(PlayersRoutes.PLAYER_PROFILE, { playerId })}
+    />
+  )
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -206,6 +215,7 @@ export function PlayersScreen() {
 
       {wide ? (
         <ScrollView contentContainerStyle={[styles.listContent, styles.listContentWide]}>
+          {ranking}
           {groups.length === 0 ? (
             isFiltering ? (
               <EmptyState title={t("players.noResults")} />
@@ -239,6 +249,7 @@ export function PlayersScreen() {
             keyExtractor={(item) => item.key}
             getItemType={(item) => item.type}
             renderItem={renderItem}
+            ListHeaderComponent={ranking}
             contentContainerStyle={{ ...styles.listContent, paddingBottom: tabBarInset + 88 }}
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={

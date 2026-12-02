@@ -21,7 +21,6 @@ import { useMatchStore } from "@/store/matchState"
 import { usePlayerStore } from "@/store/playerState"
 import { useSettingsStore } from "@/store/settingsState"
 import { useTournamentStore } from "@/store/tournamentState"
-import { showToast } from "@/store/toastState"
 import { confirmAction } from "@/utils/confirmAction"
 import {
   firstName,
@@ -52,7 +51,7 @@ export function LiveMatchScreen() {
   const tournament = useTournamentStore((s) =>
     s.tournaments?.find((tr) => tr.id === match?.tournamentId)
   )
-  const { losePoint, undoLastPoint, finishMatch } = useMatches()
+  const { undoLastPoint, finishMatch } = useMatches()
 
   useEffect(() => {
     if (match?.status === "completed") {
@@ -99,30 +98,21 @@ export function LiveMatchScreen() {
     })
   }
 
-  // Coach mode: Home (A) is the coach's team. "Point scored" opens the detail sheet;
-  // "Point lost" is one tap with no details.
+  // Coach mode: Home (A) is the coach's team, so the buttons read "scored" / "lost". Both open
+  // the same detail sheet; a lost point records where it landed and who on the other side scored.
   const coach = isCoachMatch(match)
-  const scorePoint = (team: TeamSide) => {
-    if (coach && team === "B") {
-      losePoint(match.id)
-      const updated = useMatchStore.getState().matches?.find((m) => m.id === match.id)
-      if (updated && updated.status !== "completed") {
-        showToast(
-          t("match.pointLostToast", { score: `${updated.scoreA}–${updated.scoreB}` })
-        )
-      }
-      return
-    }
+  const scorePoint = (team: TeamSide) =>
     navigation.navigate("PointEntry", { matchId: match.id, team })
-  }
+  const buttonTone = (side: TeamSide) =>
+    coach ? (side === "A" ? "scored" : "lost") : side === "A" ? "home" : "away"
+  // Only the standard Away button is light (brand yellow) and takes ink text.
+  const onDark = (side: TeamSide) => buttonTone(side) !== "away"
   const buttonLabel = (side: TeamSide) =>
     coach
       ? side === "A"
         ? t("match.pointScored")
         : t("match.pointLost")
       : t("match.pointFor", { team: side === "A" ? homeName : awayName })
-  const buttonHint = (side: TeamSide) =>
-    coach && side === "B" ? t("match.lostHint") : t("match.tapToScore")
   const pointOwner = (point: (typeof match.points)[number], scorer: string | undefined) =>
     scorer
       ? firstName(scorer)
@@ -149,6 +139,34 @@ export function LiveMatchScreen() {
   }
   const recent = match.points.slice(-RECENT_POINTS).reverse()
 
+  const pointButtons = (
+    <View style={styles.pointRow}>
+      {(["A", "B"] as const).map((side) => (
+        <Pressable
+          key={side}
+          accessibilityRole="button"
+          onPress={() => scorePoint(side)}
+          style={({ pressed }) => [
+            styles.pointButton(buttonTone(side), pressed),
+            wide ? styles.pointButtonWide : styles.pointButtonSquare,
+          ]}
+        >
+          <Text style={onDark(side) ? styles.pointHintOnDark : styles.pointHint}>
+            {wide && shortcuts
+              ? t("match.clickOrPress", { key: side === "A" ? "A" : "L" })
+              : t("match.tapToScore")}
+          </Text>
+          <Text
+            style={onDark(side) ? styles.pointLabelOnDark : styles.pointLabel}
+            numberOfLines={3}
+          >
+            {buttonLabel(side)}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  )
+
   return (
     <View style={styles.root}>
       <MeshBackground />
@@ -157,16 +175,7 @@ export function LiveMatchScreen() {
         onBack={() => navigation.goBack()}
         backLabel={t("common.back")}
         right={
-          wide ? (
-            <AppButton
-              label={t("match.finish")}
-              variant="outline"
-              labelStyle="body"
-              onPress={handleFinish}
-              icon={<Flag size={18} color={theme.colors.text} />}
-              style={styles.headerButton}
-            />
-          ) : coach ? null : (
+          wide || coach ? null : (
             <Pressable
               accessibilityRole="button"
               onPress={() => navigation.navigate("GamifiedMatch", { matchId: match.id })}
@@ -198,43 +207,7 @@ export function LiveMatchScreen() {
                 rightNote={t("match.firstTo", { target: match.targetScore, winBy: match.winBy })}
               />
 
-              <View style={styles.pointRow}>
-                {(["A", "B"] as const).map((side) => (
-                  <Pressable
-                    key={side}
-                    accessibilityRole="button"
-                    onPress={() => scorePoint(side)}
-                    style={({ pressed }) => [
-                      styles.pointButton(side === "B", pressed),
-                      styles.pointButtonWide,
-                    ]}
-                  >
-                    <Text style={side === "A" ? styles.pointHintOnDark : styles.pointHint}>
-                      {shortcuts
-                        ? t("match.clickOrPress", { key: side === "A" ? "A" : "L" })
-                        : buttonHint(side)}
-                    </Text>
-                    <Text
-                      style={side === "A" ? styles.pointLabelOnDark : styles.pointLabel}
-                      numberOfLines={1}
-                    >
-                      {buttonLabel(side)}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-              <View style={styles.undoRow}>
-                <AppButton
-                  label={t("match.undoLast")}
-                  variant="wash"
-                  labelStyle="body"
-                  disabled={!canUndo}
-                  onPress={handleUndo}
-                  icon={<Undo size={18} color={theme.colors.text} />}
-                  style={styles.headerButton}
-                />
-                {shortcuts ? <Text style={styles.hint}>{t("match.shortcutsHint")}</Text> : null}
-              </View>
+              {pointButtons}
             </View>
             <View style={styles.colSide}>
               <MatchStatusCard
@@ -260,7 +233,7 @@ export function LiveMatchScreen() {
                       .join(" · ")
                     return (
                       <View key={point.id} style={styles.lastRow}>
-                        <View style={styles.lastDot(point.team === "B")} />
+                        <View style={styles.lastDot(buttonTone(point.team))} />
                         <Text
                           style={styles.lastScore}
                         >{`${point.scoreAAfter}–${point.scoreBAfter}`}</Text>
@@ -288,50 +261,13 @@ export function LiveMatchScreen() {
               rightNote={t("match.firstTo", { target: match.targetScore, winBy: match.winBy })}
             />
 
-            {!isFull &&
-              (["A", "B"] as const).map((side) => (
-                <Pressable
-                  key={side}
-                  accessibilityRole="button"
-                  onPress={() => scorePoint(side)}
-                  style={({ pressed }) => styles.pointButton(side === "B", pressed)}
-                >
-                  <Text style={side === "A" ? styles.pointHintOnDark : styles.pointHint}>
-                    {buttonHint(side)}
-                  </Text>
-                  <Text
-                    style={side === "A" ? styles.pointLabelOnDark : styles.pointLabel}
-                    numberOfLines={1}
-                  >
-                    {buttonLabel(side)}
-                  </Text>
-                </Pressable>
-              ))}
-
-            <View style={styles.actions}>
-              <AppButton
-                label={t("match.undo")}
-                variant="away"
-                labelStyle="body"
-                disabled={!canUndo}
-                onPress={handleUndo}
-                icon={<Undo size={18} color={theme.colors.white} />}
-                style={styles.action}
-              />
-              <AppButton
-                label={t("match.finish")}
-                variant="magenta"
-                labelStyle="body"
-                onPress={handleFinish}
-                icon={<Flag size={18} color={theme.colors.white} />}
-                style={styles.finish}
-              />
-            </View>
+            {!isFull && pointButtons}
 
             {recent.length > 0 ? (
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
+                style={styles.chipsScroll}
                 contentContainerStyle={styles.chips}
               >
                 {recent.map((point) => {
@@ -365,6 +301,28 @@ export function LiveMatchScreen() {
             />
           </>
         )}
+        <View style={styles.actions}>
+          <View style={styles.actionRow}>
+            <AppButton
+              label={wide ? t("match.undoLast") : t("match.undo")}
+              variant="away"
+              labelStyle="body"
+              disabled={!canUndo}
+              onPress={handleUndo}
+              icon={<Undo size={18} color={theme.colors.white} />}
+              style={styles.action}
+            />
+            <AppButton
+              label={t("match.finish")}
+              variant="magenta"
+              labelStyle="body"
+              onPress={handleFinish}
+              icon={<Flag size={18} color={theme.colors.white} />}
+              style={styles.action}
+            />
+          </View>
+          {wide && shortcuts ? <Text style={styles.hint}>{t("match.shortcutsHint")}</Text> : null}
+        </View>
       </ScrollView>
     </View>
   )

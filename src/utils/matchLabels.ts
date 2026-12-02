@@ -65,7 +65,7 @@ export function isCoachMatch(match: Pick<Match, "mode">): boolean {
   return match.mode === "coach"
 }
 
-// A point logged without any detail: the one-tap "Point lost" of coach mode. (Court mode's
+// A point logged without any detail: coach matches recorded when "Point lost" was one tap. (Court mode's
 // opponent-error point also has no zone, but it carries an attack type.)
 export function isBarePoint(
   point: Pick<MatchPoint, "zone" | "ballOut" | "attackType" | "scoringPlayerId">

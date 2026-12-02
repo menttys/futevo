@@ -15,7 +15,7 @@ import { MatchesStackParamList } from "@/navigation/types"
 import { useMatchStore } from "@/store/matchState"
 import { usePlayerStore } from "@/store/playerState"
 import { useTournamentStore } from "@/store/tournamentState"
-import { sideLabel } from "@/utils/matchLabels"
+import { isCoachMatch, sideLabel } from "@/utils/matchLabels"
 
 import { styles } from "./PointEntryScreen.styles"
 
@@ -50,6 +50,7 @@ export function PointEntryScreen() {
   // The point is decided on the opposing half, so that's the only court shown.
   const opponent: TeamSide = team === "A" ? "B" : "A"
   const isError = attackType === "opponentError"
+  const lost = isCoachMatch(match) && team === "B"
   const choices = playersOf(isError ? opponent : team)
   // Attack type is optional: without one the point is logged as a plain attack.
   // A player is required whenever that team has known players. An error needs no landing zone:
@@ -113,7 +114,7 @@ export function PointEntryScreen() {
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.header}>
             <View style={styles.headerText}>
-              <Text style={styles.eyebrow}>{t("point.pointFor")}</Text>
+              <Text style={styles.eyebrow}>{t(lost ? "match.pointLost" : "point.pointFor")}</Text>
               <Text style={styles.team} numberOfLines={1}>
                 {teamName}
               </Text>

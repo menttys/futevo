@@ -1,5 +1,10 @@
 import type { Match, MatchPoint } from "@/@types/futevo"
-import { computePlayerRecord, computePlayerStats, playerInsights } from "@/utils/playerStats"
+import {
+  computeErrorRanking,
+  computePlayerRecord,
+  computePlayerStats,
+  playerInsights,
+} from "@/utils/playerStats"
 
 const match = (
   id: string,
@@ -86,5 +91,28 @@ describe("mistakes", () => {
       points: [error],
     }))
     expect(playerInsights("duda", matches, (id) => id).mistakes).toBe(2)
+  })
+
+  it("ranks players by errors, then by the fewest tracked matches", () => {
+    const blame = (errorPlayerId: string) => ({ ...error, errorPlayerId })
+    const played = (id: string, teamB: [string, string], points: MatchPoint[]) => ({
+      ...match(id, ["rafa", "bel"], teamB, "A", "2026-11-01T10:00:00.000Z"),
+      points,
+    })
+    const ranking = computeErrorRanking([
+      played("1", ["duda", "leo"], [blame("duda"), blame("duda"), blame("rafa")]),
+      played("2", ["tati", "leo"], [blame("tati")]),
+      // Nothing tracked: doesn't count towards anyone's matches.
+      played("3", ["duda", "leo"], []),
+    ])
+    expect(ranking).toEqual([
+      { playerId: "duda", errors: 2, matches: 1 },
+      { playerId: "tati", errors: 1, matches: 1 },
+      { playerId: "rafa", errors: 1, matches: 2 },
+    ])
+  })
+
+  it("is empty when no error has been attributed", () => {
+    expect(computeErrorRanking([])).toEqual([])
   })
 })

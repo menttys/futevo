@@ -120,6 +120,15 @@
     }
   },
   "players": {
+    "errorRanking": {
+      "title": "Most errors",
+      "meta": {
+        "one": "{{average}} per match · {{count}} match",
+        "other": "{{average}} per match · {{count}} matches"
+      },
+      "showAll": "Show all ({{total}})",
+      "showLess": "Show less"
+    },
     "emptyTitle": "No players yet",
     "emptySubtitle": "Tap + to add your first player and start building match rosters.",
     "namePlaceholder": "Player name",
@@ -201,7 +210,7 @@
     "modeCoach": "Coach",
     "myTeam": "My team",
     "opponent": "Opponent",
-    "coachHint": "Your team plays as Home. Mark each rally as scored (with details) or lost (one tap)."
+    "coachHint": "Your team plays as Home. Mark each rally as scored or lost, with where it landed and who scored."
   },
   "tournament": {
     "shareStandings": "Share standings",
@@ -288,9 +297,7 @@
     "topAttack": "Top attack",
     "streakNote": "{{team}} on a run",
     "pointScored": "Point scored",
-    "pointLost": "Point lost",
-    "lostHint": "One tap · no details",
-    "pointLostToast": "Point lost · {{score}}"
+    "pointLost": "Point lost"
   },
   "point": {
     "title": "Point for Team {{team}}",

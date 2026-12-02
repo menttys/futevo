@@ -65,7 +65,7 @@ export type MatchStatus = "in_progress" | "completed"
 
 // "standard": a neutral scorekeeper logs both teams' points in detail.
 // "coach": the user follows their own team (always Home / side A) and marks each rally as
-// scored (full details) or lost (one tap, no details). Absent on a match = "standard".
+// scored or lost, both with full details. Absent on a match = "standard".
 export type MatchMode = "standard" | "coach"
 
 export type Match = {

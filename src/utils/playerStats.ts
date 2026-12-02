@@ -147,3 +147,31 @@ export function playerInsights(
     mistakes: matches.flatMap((m) => m.points).filter((p) => p.errorPlayerId === playerId).length,
   }
 }
+
+export type ErrorRankingRow = {
+  playerId: Player["id"]
+  errors: number
+  // Matches this player played in which errors were being tracked.
+  matches: number
+}
+
+// Everyone with at least one recorded error, worst first; on a tie, whoever needed fewer matches
+// for it. Matches with no tracked error at all are left out of the match count, so history from
+// before errors were attributed doesn't flatter anyone.
+export function computeErrorRanking(matches: Match[]): ErrorRankingRow[] {
+  const tracked = matches.filter((m) => m.points.some((p) => p.errorPlayerId))
+  const errors = new Map<Player["id"], number>()
+  tracked.forEach((m) =>
+    m.points.forEach((p) => {
+      if (p.errorPlayerId) errors.set(p.errorPlayerId, (errors.get(p.errorPlayerId) ?? 0) + 1)
+    })
+  )
+  return [...errors.entries()]
+    .map(([playerId, count]) => ({
+      playerId,
+      errors: count,
+      matches: tracked.filter((m) => m.teamA.includes(playerId) || m.teamB.includes(playerId))
+        .length,
+    }))
+    .sort((a, b) => b.errors - a.errors || a.matches - b.matches)
+}

@@ -120,6 +120,15 @@
     }
   },
   "players": {
+    "errorRanking": {
+      "title": "Mais erros",
+      "meta": {
+        "one": "{{average}} por partida · {{count}} partida",
+        "other": "{{average}} por partida · {{count}} partidas"
+      },
+      "showAll": "Ver todos ({{total}})",
+      "showLess": "Ver menos"
+    },
     "emptyTitle": "Nenhum jogador ainda",
     "emptySubtitle": "Toque em + para adicionar seu primeiro jogador e montar os times.",
     "namePlaceholder": "Nome do jogador",
@@ -201,7 +210,7 @@
     "modeCoach": "Treinador",
     "myTeam": "Meu time",
     "opponent": "Adversário",
-    "coachHint": "Seu time joga como Casa. Marque cada rali como ponto feito (com detalhes) ou perdido (um toque)."
+    "coachHint": "Seu time joga como Casa. Marque cada rali como ponto feito ou perdido, com onde caiu e quem pontuou."
   },
   "tournament": {
     "shareStandings": "Compartilhar classificação",
@@ -288,9 +297,7 @@
     "topAttack": "Melhor ataque",
     "streakNote": "{{team}} em sequência",
     "pointScored": "Ponto feito",
-    "pointLost": "Ponto perdido",
-    "lostHint": "Um toque · sem detalhes",
-    "pointLostToast": "Ponto perdido · {{score}}"
+    "pointLost": "Ponto perdido"
   },
   "point": {
     "title": "Ponto da Dupla {{team}}",

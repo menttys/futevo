@@ -120,6 +120,15 @@
     }
   },
   "players": {
+    "errorRanking": {
+      "title": "Más errores",
+      "meta": {
+        "one": "{{average}} por partido · {{count}} partido",
+        "other": "{{average}} por partido · {{count}} partidos"
+      },
+      "showAll": "Ver todos ({{total}})",
+      "showLess": "Ver menos"
+    },
     "emptyTitle": "Aún no hay jugadores",
     "emptySubtitle": "Toca + para añadir tu primer jugador y armar los equipos.",
     "namePlaceholder": "Nombre del jugador",
@@ -201,7 +210,7 @@
     "modeCoach": "Entrenador",
     "myTeam": "Mi equipo",
     "opponent": "Rival",
-    "coachHint": "Tu equipo juega como Local. Marca cada rally como punto ganado (con detalles) o perdido (un toque)."
+    "coachHint": "Tu equipo juega como Local. Marca cada rally como punto ganado o perdido, con dónde cayó y quién anotó."
   },
   "tournament": {
     "shareStandings": "Compartir clasificación",
@@ -288,9 +297,7 @@
     "topAttack": "Mejor ataque",
     "streakNote": "{{team}} en racha",
     "pointScored": "Punto ganado",
-    "pointLost": "Punto perdido",
-    "lostHint": "Un toque · sin detalles",
-    "pointLostToast": "Punto perdido · {{score}}"
+    "pointLost": "Punto perdido"
   },
   "point": {
     "title": "Punto del Equipo {{team}}",

@@ -112,12 +112,6 @@ export const useMatches = () => {
     [persistMatch, applyPoints]
   )
 
-  // Coach mode: the rally was lost. One tap, no details — the opponent (side B) scores.
-  const losePoint = useCallback(
-    (matchId: string): void => addPoint(matchId, "B", {}),
-    [addPoint]
-  )
-
   const undoLastPoint = useCallback(
     (matchId: string): void => {
       const match = useMatchStore.getState().matches?.find((m) => m.id === matchId)
@@ -149,5 +143,5 @@ export const useMatches = () => {
     deleteDoc(doc(db, Collections.MATCH, matchId)).catch(console.error)
   }, [])
 
-  return { startMatch, addPoint, losePoint, undoLastPoint, finishMatch, deleteMatch }
+  return { startMatch, addPoint, undoLastPoint, finishMatch, deleteMatch }
 }
