@@ -50,6 +50,7 @@ import {
   opponentOf,
   zoneCenter,
 } from "@/utils/courtSelection"
+import { displayZone } from "@/utils/courtZone"
 import { firstName, sideLabel } from "@/utils/matchLabels"
 
 import type { CellTint, TokenVariant } from "./GamifiedMatchScreen.styles"
@@ -203,8 +204,7 @@ export function GamifiedMatchScreen() {
       })
       if (outcome.kind === "opponentError") {
         recordOpponentError(outcome.team, outcome.errorPlayerId)
-      }
-      else if (outcome.kind === "moveLanding") setPlaced(outcome.placed)
+      } else if (outcome.kind === "moveLanding") setPlaced(outcome.placed)
     })
 
   const gesture = Gesture.Race(pan, tap)
@@ -278,7 +278,7 @@ export function GamifiedMatchScreen() {
         return {
           title: t("gamified.chipHoldingTitle", { name }),
           subtitle: t("gamified.chipHoldingSubtitle", {
-            zone: hoverHit?.zone,
+            zone: hoverHit && displayZone(hoverHit.side, hoverHit.zone),
             team: sideLabel(match, tournament, landingSide, playerName),
           }),
           tone: "active",
@@ -286,7 +286,10 @@ export function GamifiedMatchScreen() {
         }
       case "move":
         return {
-          title: t("gamified.chipMoveTitle", { name, zone: hoverHit?.zone }),
+          title: t("gamified.chipMoveTitle", {
+            name,
+            zone: hoverHit && displayZone(hoverHit.side, hoverHit.zone),
+          }),
           subtitle: t("gamified.chipMoveSubtitle"),
           tone: "active",
           player: chipPlayer,
@@ -300,7 +303,10 @@ export function GamifiedMatchScreen() {
         }
       case "placed":
         return {
-          title: t("gamified.chipPlacedTitle", { name, zone: placed?.hit.zone }),
+          title: t("gamified.chipPlacedTitle", {
+            name,
+            zone: placed ? displayZone(placed.hit.side, placed.hit.zone) : undefined,
+          }),
           subtitle: t("gamified.chipPlacedSubtitle"),
           tone: "success",
           player: chipPlayer,
@@ -414,7 +420,9 @@ export function GamifiedMatchScreen() {
                     style={styles.cell(zoneRect(side, zone, court), netEdge(side, zone), tint)}
                     pointerEvents="none"
                   >
-                    {showNumber ? <Text style={styles.zoneNumber}>{zone}</Text> : null}
+                    {showNumber ? (
+                      <Text style={styles.zoneNumber}>{displayZone(side, zone)}</Text>
+                    ) : null}
                   </View>
                 )
               })}
@@ -449,7 +457,9 @@ export function GamifiedMatchScreen() {
                           zoneCenter(shownPlaced.hit.side, shownPlaced.hit.zone, court).y
                       )}
                     >
-                      {t("gamified.zoneLabel", { zone: shownPlaced.hit.zone })}
+                      {t("gamified.zoneLabel", {
+                        zone: displayZone(shownPlaced.hit.side, shownPlaced.hit.zone),
+                      })}
                     </Text>
                   </View>
                   {/* Small brand mark exactly where the ball landed. */}
@@ -482,7 +492,7 @@ export function GamifiedMatchScreen() {
                   pointerEvents="none"
                 >
                   <Text style={styles.liftedTag}>
-                    {t("gamified.zoneLabel", { zone: hoverHit.zone })}
+                    {t("gamified.zoneLabel", { zone: displayZone(hoverHit.side, hoverHit.zone) })}
                   </Text>
                 </View>
               ) : null}
@@ -531,7 +541,7 @@ export function GamifiedMatchScreen() {
           <Text style={styles.sheetSubtitle}>
             {t("gamified.landedIn", {
               team: sideLabel(match, tournament, shownPlaced.hit.side, playerName),
-              zone: shownPlaced.hit.zone,
+              zone: displayZone(shownPlaced.hit.side, shownPlaced.hit.zone),
             })}
           </Text>
           <Text style={styles.sheetLabel}>{t("point.attackType")}</Text>

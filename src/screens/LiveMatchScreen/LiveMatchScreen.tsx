@@ -22,13 +22,8 @@ import { usePlayerStore } from "@/store/playerState"
 import { useSettingsStore } from "@/store/settingsState"
 import { useTournamentStore } from "@/store/tournamentState"
 import { confirmAction } from "@/utils/confirmAction"
-import {
-  firstName,
-  isBarePoint,
-  isCoachMatch,
-  pointSummary,
-  sideLabel,
-} from "@/utils/matchLabels"
+import { pointZone } from "@/utils/courtZone"
+import { firstName, isBarePoint, isCoachMatch, pointSummary, sideLabel } from "@/utils/matchLabels"
 
 import { styles } from "./LiveMatchScreen.styles"
 
@@ -225,10 +220,8 @@ export function LiveMatchScreen() {
                       ? playerName(point.scoringPlayerId)
                       : undefined
                     const how = pointHow(point)
-                    const detail = [
-                      how,
-                      point.zone ? t("match.zone", { zone: point.zone }).toLowerCase() : undefined,
-                    ]
+                    const zone = pointZone(point)
+                    const detail = [how, zone ? t("match.zone", { zone }).toLowerCase() : undefined]
                       .filter(Boolean)
                       .join(" · ")
                     return (

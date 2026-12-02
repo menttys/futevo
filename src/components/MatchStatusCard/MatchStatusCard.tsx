@@ -7,7 +7,7 @@ import { ATTACK_TYPES } from "@/@types/futevo"
 import { AttackBars } from "@/components/AttackBars"
 import { MomentumChart } from "@/components/MomentumChart"
 import { StatTile } from "@/components/StatTile"
-import { ZoneHeatGrid } from "@/components/ZoneHeatGrid"
+import { TeamZoneGrids } from "@/components/TeamZoneGrids"
 import { useLanguage } from "@/i18n"
 import { ChevronRight } from "@/lib/icons"
 import { biggestLead, currentStreak, topAttack } from "@/utils/matchStatus"
@@ -84,9 +84,9 @@ export function MatchStatusCard({
           <MomentumChart points={match.points} height={detailed ? 56 : 44} />
           {detailed ? (
             <View style={styles.detail}>
-              <View style={styles.detailCol}>
+              <View style={styles.zonesCol}>
                 <Text style={styles.label}>{t("match.landingZones")}</Text>
-                <ZoneHeatGrid points={match.points} />
+                <TeamZoneGrids points={match.points} homeName={homeName} awayName={awayName} />
               </View>
               <View style={styles.detailCol}>
                 <Text style={styles.label}>{t("match.attacks")}</Text>

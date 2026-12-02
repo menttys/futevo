@@ -282,6 +282,7 @@
     "defaultAttack": "Ataque",
     "final": "Final",
     "landingZones": "Zonas de queda",
+    "scoredBy": "Pontos de {{team}}",
     "momentum": "Momento",
     "noPoints": "Ainda sem pontos.",
     "pointFor": "Ponto · {{team}}",

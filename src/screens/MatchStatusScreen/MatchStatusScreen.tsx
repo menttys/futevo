@@ -10,7 +10,7 @@ import { MeshBackground } from "@/components/MeshBackground"
 import { MomentumChart } from "@/components/MomentumChart"
 import { ScoreBoard } from "@/components/ScoreBoard"
 import { ScreenHeader } from "@/components/ScreenHeader"
-import { ZoneHeatGrid } from "@/components/ZoneHeatGrid"
+import { TeamZoneGrids } from "@/components/TeamZoneGrids"
 import { useTabBarInset } from "@/hooks/useTabBarInset"
 import { useLanguage } from "@/i18n"
 import { MatchesStackParamList } from "@/navigation/types"
@@ -84,15 +84,13 @@ export function MatchStatusScreen() {
             <Text style={styles.empty}>{t("match.noPoints")}</Text>
           )}
         </View>
-        <View style={styles.pair}>
-          <View style={[styles.card, styles.half]}>
-            <Text style={styles.cardLabel}>{t("match.landingZones")}</Text>
-            <ZoneHeatGrid points={match.points} />
-          </View>
-          <View style={[styles.card, styles.half]}>
-            <Text style={styles.cardLabel}>{t("match.attackTypes")}</Text>
-            {tally.length > 0 ? <AttackBars items={tally} /> : <Text style={styles.empty}>{t("match.noPoints")}</Text>}
-          </View>
+        <View style={styles.card}>
+          <Text style={styles.cardLabel}>{t("match.landingZones")}</Text>
+          <TeamZoneGrids points={match.points} homeName={homeName} awayName={awayName} />
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardLabel}>{t("match.attackTypes")}</Text>
+          {tally.length > 0 ? <AttackBars items={tally} /> : <Text style={styles.empty}>{t("match.noPoints")}</Text>}
         </View>
       </ScrollView>
     </View>

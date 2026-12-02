@@ -2,6 +2,7 @@ import React, { useMemo } from "react"
 import { Text, View } from "react-native"
 
 import type { CourtZone } from "@/@types/futevo"
+import { pointZone } from "@/utils/courtZone"
 
 import type { ZoneHeatGridProps } from "./ZoneHeatGrid.d"
 import { styles } from "./ZoneHeatGrid.styles"
@@ -17,7 +18,8 @@ export function ZoneHeatGrid({ points }: ZoneHeatGridProps) {
   const counts = useMemo(() => {
     const map = new Map<CourtZone, number>()
     points.forEach((p) => {
-      if (p.zone) map.set(p.zone, (map.get(p.zone) ?? 0) + 1)
+      const zone = pointZone(p)
+      if (zone) map.set(zone, (map.get(zone) ?? 0) + 1)
     })
     return map
   }, [points])

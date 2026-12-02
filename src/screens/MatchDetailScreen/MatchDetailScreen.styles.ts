@@ -191,8 +191,10 @@ export const styles = StyleSheet.create((theme, rt) => ({
     color: theme.colors.text,
   },
   pair: {
-    flexDirection: "row",
-    gap: 10,
+    gap: 12,
+  },
+  zonesWide: {
+    flex: 1.6,
   },
   half: {
     flex: 1,

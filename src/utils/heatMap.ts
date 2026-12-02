@@ -1,4 +1,5 @@
 import type { AttackTypeId, CourtZone, MatchPoint, TeamSide } from "@/@types/futevo"
+import { pointZone } from "@/utils/courtZone"
 
 export type HeatMapFilter = {
   playerId?: string
@@ -38,11 +39,12 @@ export function computeHeatMap(points: MatchPoint[], filter: HeatMapFilter = {})
       ballOut += 1
       return
     }
-    if (!point.zone) return
+    const zone = pointZone(point)
+    if (!zone) return
 
     const half: TeamSide = point.courtSide ?? (point.team === "A" ? "B" : "A")
-    const next = halves[half][point.zone] + 1
-    halves[half][point.zone] = next
+    const next = halves[half][zone] + 1
+    halves[half][zone] = next
     max = Math.max(max, next)
     total += 1
   })

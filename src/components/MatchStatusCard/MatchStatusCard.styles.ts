@@ -18,6 +18,10 @@ export const styles = StyleSheet.create((theme) => ({
     flex: 1,
     gap: 8,
   },
+  zonesCol: {
+    flex: 1.6,
+    gap: 8,
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",

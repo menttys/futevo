@@ -1,5 +1,6 @@
 import type { AttackTypeId, Match, MatchPoint, Player } from "@/@types/futevo"
 import { ATTACK_TYPES } from "@/@types/futevo"
+import { pointZone } from "@/utils/courtZone"
 
 export type PlayerStats = {
   playerId: Player["id"]
@@ -123,7 +124,8 @@ export function playerInsights(
   const zoneCounts = new Map<number, number>()
   points.forEach((p) => {
     if (p.attackType) attackCounts.set(p.attackType, (attackCounts.get(p.attackType) ?? 0) + 1)
-    if (p.zone) zoneCounts.set(p.zone, (zoneCounts.get(p.zone) ?? 0) + 1)
+    const zone = pointZone(p)
+    if (zone) zoneCounts.set(zone, (zoneCounts.get(zone) ?? 0) + 1)
   })
   let topZone: number | undefined
   zoneCounts.forEach((count, zone) => {

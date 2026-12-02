@@ -19,8 +19,8 @@ import { PointLog } from "@/components/PointLog"
 import { ScreenHeader } from "@/components/ScreenHeader"
 import { SegmentedControl } from "@/components/SegmentedControl"
 import { StatTile } from "@/components/StatTile"
+import { TeamZoneGrids } from "@/components/TeamZoneGrids"
 import { TournamentRow } from "@/components/TournamentRow"
-import { ZoneHeatGrid } from "@/components/ZoneHeatGrid"
 import { useMatches } from "@/hooks/useMatches"
 import { useSideTabBar } from "@/hooks/useSideTabBar"
 import { useTabBarInset } from "@/hooks/useTabBarInset"
@@ -288,11 +288,11 @@ export function MatchDetailScreen() {
                 )}
               </View>
               <View style={wide ? styles.pairWide : styles.pair}>
-                <View style={[styles.card, styles.half]}>
+                <View style={[styles.card, wide && styles.zonesWide]}>
                   <Text style={styles.cardLabel}>{t("match.landingZones")}</Text>
-                  <ZoneHeatGrid points={match.points} />
+                  <TeamZoneGrids points={match.points} homeName={homeName} awayName={awayName} />
                 </View>
-                <View style={[styles.card, styles.half]}>
+                <View style={[styles.card, wide && styles.half]}>
                   <Text style={styles.cardLabel}>{t("match.attackTypes")}</Text>
                   {tally.length > 0 ? (
                     <AttackBars items={tally} />

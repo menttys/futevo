@@ -282,6 +282,7 @@
     "defaultAttack": "Attack",
     "final": "Final",
     "landingZones": "Landing zones",
+    "scoredBy": "{{team}} scored",
     "momentum": "Momentum",
     "noPoints": "No points yet.",
     "pointFor": "Point · {{team}}",

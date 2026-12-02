@@ -28,13 +28,6 @@ export const styles = StyleSheet.create((theme, rt) => ({
     textTransform: "uppercase",
     color: theme.colors.text,
   },
-  pair: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  half: {
-    flex: 1,
-  },
   empty: {
     fontFamily: theme.fonts.regular,
     fontSize: 13,

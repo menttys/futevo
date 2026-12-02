@@ -7,8 +7,7 @@ export type CourtRect = { x: number; y: number; width: number; height: number }
 export type CourtHit = {
   // Which half of the court the point is on. Team B is drawn above the net, Team A below.
   side: TeamSide
-  // Zone as drawn by CourtGrid: row-major from the top of the screen, so the same
-  // number means the same square the heat map and point log show.
+  // Row-major from the top of the screen. Show it through `displayZone` (see courtZone.ts).
   zone: CourtZone
 }
 
