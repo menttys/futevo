@@ -547,7 +547,7 @@ export function GamifiedMatchScreen() {
           <Text style={styles.sheetLabel}>{t("point.attackType")}</Text>
           <AttackTypePicker
             selected={shownPlaced.attackType}
-            hidePingo={netEdge(shownPlaced.hit.side, shownPlaced.hit.zone) === null}
+            landing={netEdge(shownPlaced.hit.side, shownPlaced.hit.zone) ? "net" : "deep"}
             onSelect={handleSelectAttack}
           />
           {shownPlaced.attackType === "opponentError" ? (

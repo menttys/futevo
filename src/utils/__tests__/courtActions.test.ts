@@ -339,6 +339,13 @@ describe("toggleAttack (the attack chips in the points sheet)", () => {
     expect(toggleAttack(placed, "shark").attackType).toBeUndefined()
   })
 
+  it("keeps a landing next to the net as a pingo", () => {
+    const net = placeLanding(vitinho, { x: 150, y: 250 }, { side: "B", zone: 8 }, court)
+    expect(net.attackType).toBe("pingo")
+    expect(toggleAttack(net, "pingo").attackType).toBe("pingo")
+    expect(toggleAttack(net, "shark").attackType).toBe("pingo")
+  })
+
   it("never touches the landing", () => {
     const next = toggleAttack(placed, "pingo")
     expect(next.landing).toEqual(placed.landing)

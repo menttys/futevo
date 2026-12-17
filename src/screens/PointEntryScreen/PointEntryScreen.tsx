@@ -61,16 +61,25 @@ export function PointEntryScreen() {
   const nextA = match.scoreA + (team === "A" ? 1 : 0)
   const nextB = match.scoreB + (team === "B" ? 1 : 0)
 
-  // The grid is drawn net at top, so only zones 1-3 are close enough to the net for a pingo.
-  const hidePingo = zone !== undefined && zone > 3
+  // The grid is drawn net at top: zones 1-3 are always a pingo, deeper zones never are.
+  const landing = zone === undefined ? undefined : zone <= 3 ? "net" : "deep"
 
   const handleSelectZone = (nextZone: CourtZone) => {
     // Tapping the selected zone again clears it.
-    setZone((current) => (current === nextZone ? undefined : nextZone))
-    if (nextZone > 3) setAttackType((current) => (current === "pingo" ? undefined : current))
+    const selected = zone === nextZone ? undefined : nextZone
+    setZone(selected)
+    if (selected === undefined) return
+    if (selected <= 3) {
+      if (isError) setPlayerId(undefined)
+      setAttackType("pingo")
+    } else {
+      setAttackType((current) => (current === "pingo" ? undefined : current))
+    }
   }
 
   const handleSelectAttack = (next: AttackTypeId) => {
+    // Pingo is the only option at the net, so it can't be cleared.
+    if (landing === "net") return
     const selected = attackType === next ? undefined : next
     // Switching to or from opponent error changes which team is picked from.
     if ((selected === "opponentError") !== isError) setPlayerId(undefined)
@@ -134,7 +143,7 @@ export function PointEntryScreen() {
             <Text style={styles.step}>{t("point.stepAttack")}</Text>
             <AttackTypePicker
               selected={attackType}
-              hidePingo={hidePingo}
+              landing={landing}
               onSelect={handleSelectAttack}
             />
           </View>

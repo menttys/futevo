@@ -2,7 +2,7 @@ import type { AttackTypeId, CourtZone, Player, PointDetails, TeamSide } from "@/
 import type { CourtHit, CourtRect, Point2D } from "@/utils/courtGesture"
 import { locateOnCourt, suggestAttackType, toCourtPosition } from "@/utils/courtGesture"
 import type { SelectionPhase } from "@/utils/courtSelection"
-import { dragPhase, homeZone, opponentOf, zoneCenter } from "@/utils/courtSelection"
+import { dragPhase, homeZone, netEdge, opponentOf, zoneCenter } from "@/utils/courtSelection"
 
 // Court mode's rules, kept free of React so they can be tested on their own. The screen owns the
 // state and the gestures; every decision about what a touch does is made here.
@@ -56,7 +56,8 @@ export function tokenAt<T extends CourtToken>(
 
 // --- Landings -------------------------------------------------------------------------------
 
-// A new landing pre-selects the attack its depth suggests (from where the shot was taken).
+// A landing in the row next to the net is always a pingo. Anywhere else pre-selects the attack
+// its depth suggests (from where the shot was taken).
 // `from` defaults to the player's current square.
 export function placeLanding(
   token: CourtToken,
@@ -69,12 +70,15 @@ export function placeLanding(
     playerId: token.id,
     hit,
     landing,
-    attackType: suggestAttackType(from, landing, court, token.team),
+    attackType: netEdge(hit.side, hit.zone)
+      ? "pingo"
+      : suggestAttackType(from, landing, court, token.team),
   }
 }
 
 // Tapping the selected attack chip again clears it, as on the points screen.
 export function toggleAttack(placed: PlacedLanding, next: AttackTypeId): PlacedLanding {
+  if (netEdge(placed.hit.side, placed.hit.zone)) return placed
   return {
     ...placed,
     attackType: placed.attackType === next ? undefined : next,
